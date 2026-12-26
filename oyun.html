@@ -1,590 +1,105 @@
-```html
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1a10" />
-  <title>Ardabeyy Küp Savaşı</title>
-  <link rel="manifest" href="/manifest.json" />
-  <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #07120b;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #ffffff;
-    }
-
-    /* Saha zemini ve çizgileri */
-    #sahne {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background:
-        radial-gradient(circle at 50% 18%, rgba(46, 160, 82, 0.28), rgba(7, 18, 11, 0.92) 70%),
-        repeating-linear-gradient(
-          0deg,
-          #12331d 0px,
-          #12331d 54px,
-          #0e2917 54px,
-          #0e2917 108px
-        );
-    }
-
-    .saha-cizgi {
-      position: absolute;
-      left: 6%;
-      right: 6%;
-      top: 52%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.14);
-      pointer-events: none;
-    }
-
-    .saha-cember {
-      position: absolute;
-      left: 50%;
-      top: 52%;
-      width: 140px;
-      height: 140px;
-      transform: translate(-50%, -50%);
-      border: 3px solid rgba(255, 255, 255, 0.14);
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    /* Üst başlık, sayaç ve durum yazısı */
-    .ust-panel {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      width: 92%;
-      max-width: 520px;
-      pointer-events: none;
-    }
-
-    .baslik-satir {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(8, 20, 13, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
-      padding: 6px 16px;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .baslik-adi {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: #8ef5ad;
-    }
-
-    .ayirici {
-      color: rgba(255, 255, 255, 0.3);
-      font-weight: 700;
-    }
-
-    .sayac {
-      font-size: 20px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #ffffff;
-    }
-
-    .durum-yazisi {
-      font-size: 15px;
-      font-weight: 800;
-      text-align: center;
-      color: #ffd54f;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-      min-height: 22px;
-    }
-
-    /* Takım küpleri grid alanı */
-    #kup-alani {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      padding: 86px 14px 24px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: center;
-      justify-items: center;
-      gap: 8px 10px;
-    }
-
-    .kup-kart {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      max-width: 124px;
-      cursor: pointer;
-      transition: transform 0.14s ease, filter 0.14s ease;
-    }
-
-    .kup-kart:active {
-      transform: scale(0.95);
-    }
-
-    .puan-etiket {
-      font-size: 16px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #ffffff;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-      margin-bottom: 4px;
-      background: rgba(0, 0, 0, 0.45);
-      padding: 1px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .kup-3d {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      border-radius: 16px;
-      background: linear-gradient(145deg, var(--renk-acik, #2b6cb0), var(--renk-koyu, #132a4a));
-      box-shadow:
-        0 10px 0 var(--renk-derin, #091526),
-        0 16px 24px rgba(0, 0, 0, 0.55),
-        inset 0 2px 3px rgba(255, 255, 255, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
-    }
-
-    .kup-kart.vurus .kup-3d {
-      transform: scale(1.14) translateY(-4px);
-      box-shadow:
-        0 12px 0 var(--renk-derin, #091526),
-        0 0 24px rgba(255, 235, 130, 0.65),
-        0 18px 28px rgba(0, 0, 0, 0.65);
-    }
-
-    .kup-logo {
-      width: 50px;
-      height: 50px;
-      object-fit: contain;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
-      pointer-events: none;
-    }
-
-    .kup-logo.gizli {
-      display: none;
-    }
-
-    .kup-kisaltma {
-      margin-top: 2px;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      color: #ffffff;
-      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
-      pointer-events: none;
-    }
-
-    /* Uçan puan animasyonu */
-    .ucan-puan {
-      position: absolute;
-      top: 10px;
-      right: 4px;
-      font-size: 15px;
-      font-weight: 900;
-      color: #ffe066;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
-      pointer-events: none;
-      animation: ucanYukari 0.85s ease-out forwards;
-      z-index: 25;
-    }
-
-    @keyframes ucanYukari {
-      0% {
-        opacity: 1;
-        transform: translateY(0) scale(0.9);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-38px) scale(1.15);
-      }
-    }
-
-    /* Alttaki canlı yayın olay şeridi */
-    #olay-bandi {
-      position: fixed;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 35;
-      background: rgba(9, 22, 14, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(8px);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #e6f7ec;
-      max-width: 94vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Süre dolduğunda açılan sonuç ekranı */
-    #bitis-ekrani {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(5, 13, 8, 0.88);
-      backdrop-filter: blur(10px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    #bitis-ekrani.aktif {
-      display: flex;
-    }
-
-    .kazanan-kutu {
-      background: linear-gradient(160deg, rgba(34, 88, 52, 0.55), rgba(14, 32, 20, 0.92));
-      border: 2px solid rgba(142, 245, 173, 0.45);
-      border-radius: 24px;
-      padding: 28px 24px;
-      max-width: 380px;
-      width: 100%;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-    }
-
-    .kazanan-etiket {
-      font-size: 13px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: #8ef5ad;
-      margin-bottom: 8px;
-    }
-
-    .kazanan-ad {
-      font-size: 28px;
-      font-weight: 900;
-      color: #ffd54f;
-      margin-bottom: 6px;
-    }
-
-    .kazanan-puan {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 20px;
-    }
-
-    .yeniden-buton {
-      background: linear-gradient(135deg, #2ecc71, #1ea858);
-      color: #06150c;
-      border: none;
-      border-radius: 14px;
-      padding: 13px 24px;
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(46, 204, 113, 0.35);
-    }
-
-    .yeniden-buton:active {
-      transform: scale(0.97);
-    }
-  </style>
-</head>
-<body>
-  <div id="sahne">
-    <div class="saha-cizgi"></div>
-    <div class="saha-cember"></div>
-
-    <div class="ust-panel">
-      <div class="baslik-satir">
-        <span class="baslik-adi">ARDABEYY KÜP SAVAŞI</span>
-        <span class="ayirici">|</span>
-        <span id="sayac" class="sayac">05:00</span>
-      </div>
-      <div id="durum-yazisi" class="durum-yazisi">Takımının adını yaz!</div>
-    </div>
-
-    <div id="kup-alani"></div>
-    <div id="olay-bandi">Canlı yayın bağlantısı bekleniyor...</div>
-  </div>
-
-  <div id="bitis-ekrani">
-    <div class="kazanan-kutu">
-      <div class="kazanan-etiket">Tur Tamamlandı</div>
-      <div id="kazanan-ad" class="kazanan-ad">-</div>
-      <div id="kazanan-puan" class="kazanan-puan">0 Puan</div>
-      <button id="yeniden-baslat" class="yeniden-buton">Yeni Tur Başlat</button>
-    </div>
-  </div>
-
-  <script>
-    // Yarışan takımlar ve anahtar kelimeleri
-    const TAKIMLAR = [
-      { id: "FB", ad: "Fenerbahçe", kisa: "FB", anahtarlar: ["fb", "fener", "fenerbahce", "fenerbahçe", "kanarya"], acik: "#1d4ed8", koyu: "#0f256e", derin: "#071238" },
-      { id: "GS", ad: "Galatasaray", kisa: "GS", anahtarlar: ["gs", "galatasaray", "cimbom", "aslan"], acik: "#dc2626", koyu: "#7f1d1d", derin: "#450a0a" },
-      { id: "BJK", ad: "Beşiktaş", kisa: "BJK", anahtarlar: ["bjk", "besiktas", "beşiktaş", "kartal", "kara kartal"], acik: "#374151", koyu: "#111827", derin: "#030712" },
-      { id: "TS", ad: "Trabzonspor", kisa: "TS", anahtarlar: ["ts", "trabzon", "trabzonspor", "bordo mavi", "firtina", "fırtına"], acik: "#0284c7", koyu: "#6b1d38", derin: "#360b1a" },
-      { id: "AS", ad: "Amedspor", kisa: "AS", anahtarlar: ["as", "amed", "amedspor", "diyarbakir", "diyarbakır"], acik: "#dc2626", koyu: "#15803d", derin: "#093d1c" },
-      { id: "BS", ad: "Bursaspor", kisa: "BS", anahtarlar: ["bs", "bursa", "bursaspor", "timsah", "yesil beyaz", "yeşil beyaz"], acik: "#16a34a", koyu: "#14532d", derin: "#082915" },
-      { id: "SAM", ad: "Samsunspor", kisa: "SAM", anahtarlar: ["sam", "samsun", "samsunspor", "kirmizi beyaz", "kırmızı beyaz"], acik: "#ef4444", koyu: "#7f1d1d", derin: "#3b0a0a" },
-      { id: "ANK", ad: "Ankaragücü", kisa: "ANK", anahtarlar: ["ank", "ankaragucu", "ankaragücü", "ankara", "sari lacivert", "sarı lacivert"], acik: "#eab308", koyu: "#1e3a8a", derin: "#0e1d47" },
-      { id: "KAY", ad: "Kayserispor", kisa: "KAY", anahtarlar: ["kay", "kayseri", "kayserispor", "sari kirmizi", "sarı kırmızı"], acik: "#f59e0b", koyu: "#991b1b", derin: "#4d0b0b" },
-      { id: "SIV", ad: "Sivasspor", kisa: "SIV", anahtarlar: ["siv", "sivas", "sivasspor", "yigido", "yiğido"], acik: "#ef4444", koyu: "#334155", derin: "#151c26" },
-      { id: "IBFK", ad: "Başakşehir", kisa: "İBFK", anahtarlar: ["ibfk", "basaksehir", "başakşehir", "istanbullu"], acik: "#ea580c", koyu: "#1e293b", derin: "#0d131f" },
-      { id: "GOZ", ad: "Göztepe", kisa: "GÖZ", anahtarlar: ["goz", "göz", "goztepe", "göztepe", "izmir"], acik: "#eab308", koyu: "#991b1b", derin: "#4a0b0b" },
-      { id: "KON", ad: "Konyaspor", kisa: "KON", anahtarlar: ["kon", "konya", "konyaspor", "anadolu kartali", "anadolu kartalı"], acik: "#22c55e", koyu: "#14532d", derin: "#082915" }
-    ];
-
-    const TUR_SURESI_SN = 300;
-    let kalanSaniye = TUR_SURESI_SN;
-    let turBitti = false;
-
-    const puanlar = {};
-    const kullaniciTakimlari = {};
-    const kartElemanlari = {};
-
-    const kupAlani = document.getElementById("kup-alani");
-    const sayacEl = document.getElementById("sayac");
-    const olayBandiEl = document.getElementById("olay-bandi");
-    const durumYazisiEl = document.getElementById("durum-yazisi");
-    const bitisEkraniEl = document.getElementById("bitis-ekrani");
-    const kazananAdEl = document.getElementById("kazanan-ad");
-    const kazananPuanEl = document.getElementById("kazanan-puan");
-    const yenidenBaslatBtn = document.getElementById("yeniden-baslat");
-
-    // Tüm takım küplerini ekrana oluşturur
-    function tahtayiOlustur() {
-      kupAlani.innerHTML = "";
-      TAKIMLAR.forEach((takim, index) => {
-        puanlar[takim.id] = 0;
-
-        const kart = document.createElement("div");
-        kart.className = "kup-kart";
-        kart.style.setProperty("--renk-acik", takim.acik);
-        kart.style.setProperty("--renk-koyu", takim.koyu);
-        kart.style.setProperty("--renk-derin", takim.derin);
-
-        if (index === TAKIMLAR.length - 1 && TAKIMLAR.length % 3 === 1) {
-          kart.style.gridColumn = "2";
-        }
-
-        const puanEl = document.createElement("div");
-        puanEl.className = "puan-etiket";
-        puanEl.textContent = "0";
-
-        const kup3d = document.createElement("div");
-        kup3d.className = "kup-3d";
-
-        const img = document.createElement("img");
-        img.className = "kup-logo";
-        img.src = "/logo/" + takim.id.toLowerCase();
-        img.alt = takim.ad;
-        img.onerror = () => img.classList.add("gizli");
-
-        const kisaEl = document.createElement("div");
-        kisaEl.className = "kup-kisaltma";
-        kisaEl.textContent = takim.kisa;
-
-        kup3d.appendChild(img);
-        kup3d.appendChild(kisaEl);
-        kart.appendChild(puanEl);
-        kart.appendChild(kup3d);
-
-        kart.addEventListener("click", () => {
-          puanEkle(takim.id, 1, "Manuel Dokunuş", "");
-        });
-
-        kupAlani.appendChild(kart);
-        kartElemanlari[takim.id] = { kart, puanEl };
-      });
-    }
-
-    // Küp üzerinde yukarı doğru uçan puan etiketi çıkarır
-    function ucanPuanGoster(takimId, miktar) {
-      const hedef = kartElemanlari[takimId];
-      if (!hedef) return;
-      const rozet = document.createElement("div");
-      rozet.className = "ucan-puan";
-      rozet.textContent = "+" + miktar;
-      hedef.kart.appendChild(rozet);
-      setTimeout(() => rozet.remove(), 860);
-    }
-
-    // Seçilen takıma puan ekler ve vuruş animasyonunu tetikler
-    function puanEkle(takimId, miktar, kaynak, kisi) {
-      if (turBitti || !TAKIMLAR.some(t => t.id === takimId)) return;
-      const ek = Math.max(1, Number(miktar) || 1);
-      puanlar[takimId] = (puanlar[takimId] || 0) + ek;
-
-      const hedef = kartElemanlari[takimId];
-      const takim = TAKIMLAR.find(t => t.id === takimId);
-      if (hedef) {
-        hedef.puanEl.textContent = puanlar[takimId];
-        hedef.kart.classList.remove("vurus");
-        void hedef.kart.offsetWidth;
-        hedef.kart.classList.add("vurus");
-        setTimeout(() => hedef.kart.classList.remove("vurus"), 180);
-      }
-
-      ucanPuanGoster(takimId, ek);
-      if (kisi) {
-        olayBandiEl.textContent = `${kisi} → ${takim.ad} (+${ek} | ${kaynak})`;
-      }
-    }
-
-    // Yorum metninden hangi takımın kastedildiğini bulur
-    function takimBul(metin) {
-      if (!metin) return null;
-      const temiz = String(metin).toLowerCase().trim();
-      const kelimeler = temiz.split(/[^a-zçğıöşü0-9]+/i).filter(Boolean);
-
-      for (const takim of TAKIMLAR) {
-        for (const anahtar of takim.anahtarlar) {
-          if (anahtar.length <= 3) {
-            if (kelimeler.includes(anahtar)) return takim.id;
-          } else {
-            if (temiz.includes(anahtar)) return takim.id;
-          }
-        }
-      }
-      return null;
-    }
-
-    // Takım seçmemiş izleyicinin beğeni/hediye/takip etkileşimi için rastgele takım seçer
-    function rastgeleTakimId() {
-      return TAKIMLAR[Math.floor(Math.random() * TAKIMLAR.length)].id;
-    }
-
-    // Sunucudan gelen canlı yayın olaylarını işler
-    function olayIsle(olay) {
-      if (!olay || olay.type === "nabiz") return;
-      const kisi = olay.name || olay.user || "İzleyici";
-
-      if (olay.type === "chat") {
-        const secilen = takimBul(olay.text);
-        if (secilen) {
-          kullaniciTakimlari[olay.user || kisi] = secilen;
-          puanEkle(secilen, 1, "Yorum", kisi);
-          durumYazisiEl.textContent = `${kisi} takımını seçti: ${TAKIMLAR.find(t => t.id === secilen).ad}!`;
-        }
-      } else if (olay.type === "like") {
-        const takimId = kullaniciTakimlari[olay.user || kisi] || rastgeleTakimId();
-        const ek = Math.max(1, Math.min(25, Number(olay.count) || 1));
-        puanEkle(takimId, ek, "Beğeni", kisi);
-      } else if (olay.type === "follow") {
-        const takimId = kullaniciTakimlari[olay.user || kisi] || rastgeleTakimId();
-        puanEkle(takimId, 10, "Takip", kisi);
-      } else if (olay.type === "share") {
-        const takimId = kullaniciTakimlari[olay.user || kisi] || rastgeleTakimId();
-        puanEkle(takimId, 15, "Paylaşım", kisi);
-      } else if (olay.type === "gift") {
-        const takimId = kullaniciTakimlari[olay.user || kisi] || rastgeleTakimId();
-        const jeton = Math.max(1, (Number(olay.coins) || 1) * (Number(olay.count) || 1));
-        const ek = Math.max(10, jeton * 5);
-        puanEkle(takimId, ek, olay.gift || "Hediye", kisi);
-      }
-    }
-
-    // Geri sayımı günceller ve süre bitince kazananı gösterir
-    function sayaciGuncelle() {
-      const dk = String(Math.floor(kalanSaniye / 60)).padStart(2, "0");
-      const sn = String(kalanSaniye % 60).padStart(2, "0");
-      sayacEl.textContent = `${dk}:${sn}`;
-
-      if (kalanSaniye <= 0 && !turBitti) {
-        turBitti = true;
-        let enIyi = TAKIMLAR[0];
-        for (const t of TAKIMLAR) {
-          if ((puanlar[t.id] || 0) > (puanlar[enIyi.id] || 0)) {
-            enIyi = t;
-          }
-        }
-        kazananAdEl.textContent = enIyi.ad;
-        kazananPuanEl.textContent = `${puanlar[enIyi.id] || 0} Puan`;
-        bitisEkraniEl.classList.add("aktif");
-      }
-    }
-
-    setInterval(() => {
-      if (!turBitti && kalanSaniye > 0) {
-        kalanSaniye--;
-        sayaciGuncelle();
-      }
-    }, 1000);
-
-    // Yeni tur başlatma butonu
-    yenidenBaslatBtn.addEventListener("click", () => {
-      kalanSaniye = TUR_SURESI_SN;
-      turBitti = false;
-      bitisEkraniEl.classList.remove("aktif");
-      durumYazisiEl.textContent = "Takımının adını yaz!";
-      sayaciGuncelle();
-      tahtayiOlustur();
-    });
-
-    // Canlı yayın olay akışına bağlanır
-    function akisaBaglan() {
-      try {
-        const kayit = new EventSource("/olaylar");
-        kayit.onopen = () => {
-          olayBandiEl.textContent = "Canlı yayın bağlantısı aktif — Takım adını yazarak katıl!";
-        };
-        kayit.onmessage = (ev) => {
-          try {
-            olayIsle(JSON.parse(ev.data));
-          } catch (_) {}
-        };
-        kayit.onerror = () => {
-          olayBandiEl.textContent = "Bağlantı yenileniyor...";
-        };
-      } catch (_) {}
-    }
-
-    // PWA Service Worker kaydı
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-
-    tahtayiOlustur();
-    sayaciGuncelle();
-    akisaBaglan();
-  </script>
-</body>
-</html>
-```
+<!doctype html><html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bayraklı Küp Kapışması</title>
+<style>body{margin:0;background:#070d2a;overflow:hidden}canvas{display:block;margin:auto}</style>
+<canvas></canvas>
+<script>
+const T=[["FB","#ffd500","#06205c","fener fenerbahce"],["GS","#fdb912","#a90432","cimbom galatasaray"],["BJK","#fff","#111","besiktas"],["TS","#7a1530","#55b5e5","trabzon trabzonspor"],["AS","#0a8a3a","#d71920","amed amedspor"],["BS","#fff","#078a3c","bursa bursaspor"],["SAM","#fff","#d71920","samsun samsunspor"],["ANK","#ffd200","#14245c","ankara ankaragucu"],["KAY","#ffd500","#d71920","kayseri kayserispor"],["SİV","#fff","#d71920","sivas sivasspor"],["İBFK","#f26522","#0b2a55","basaksehir ibfk"],["GÖZ","#ffd500","#d71920","goztepe goz"],["KON","#fff","#008a45","konya konyaspor"]]
+.map(([k,a,b,al])=>({k,a,b,al,p:0,cup:0,x2:0,ice:0}));
+T.forEach(t=>{const i=new Image();i.onload=()=>t.logo=i;i.src="/logo/"+t.k.replace("İ","I").replace("Ö","O")});
+const norm=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ç/g,"c").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").trim();
+const c=document.querySelector("canvas"),g=c.getContext("2d");
+let W,H,U={},msg="Takımının adını yaz!",end=Date.now()+300000;
+const bg=document.createElement("canvas");
+function size(){W=Math.min(innerWidth,innerHeight*9/16);H=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);
+ for(const k of[c,bg]){k.width=W*d;k.height=H*d;k.getContext("2d").setTransform(d,0,0,d,0,0)}
+ c.style.width=W+"px";c.style.height=H+"px";
+ const b=bg.getContext("2d"),dolu=(c,x,y,w,h)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
+ let l=b.createLinearGradient(0,0,0,H);l.addColorStop(0,"#050a24");l.addColorStop(.13,"#1b2a5c");l.addColorStop(1,"#070d2a");dolu(l,0,0,W,H);
+ const renk=["#ffd500","#e0243a","#fff","#55b5e5","#0a8a3a","#f26522"];
+ for(let i=0;i<700;i++)dolu(renk[i%6]+"88",(i*97.3)%W,H*.065+(i*53.7)%(H*.06),3,3);
+ for(const x of[W*.06,W*.94]){const p=b.createRadialGradient(x,H*.02,0,x,H*.02,W*.45);p.addColorStop(0,"#fffc");p.addColorStop(.12,"#cfe0ff55");p.addColorStop(1,"#0000");dolu(p,0,0,W,H*.4)}
+ for(let i=0;i<10;i++)dolu(i%2?"#1f7f45":"#19703c",W*.02,H*(.125+.0705*i),W*.96,H*.0705+1);
+ b.strokeStyle="#fff5";b.lineWidth=2;b.strokeRect(W*.04,H*.13,W*.92,H*.69);
+ b.beginPath();b.moveTo(W*.04,H*.475);b.lineTo(W*.96,H*.475);b.stroke();
+ b.beginPath();b.arc(W/2,H*.475,W*.17,0,7);b.stroke();
+ b.strokeRect(W*.28,H*.13,W*.44,H*.045);b.strokeRect(W*.28,H*.775,W*.44,H*.045);
+ l=b.createRadialGradient(W/2,H*.45,W*.2,W/2,H*.45,H*.6);l.addColorStop(0,"#0000");l.addColorStop(1,"#0009");dolu(l,0,0,W,H)}
+size();onresize=size;
+const pos=i=>[W*(i==12?.5:.18+.32*(i%3)),H*(.185+.13*Math.floor(i/3))];
+const lider=()=>[...T].sort((x,y)=>y.p-x.p)[0];
+function add(t,n){if(Date.now()<t.ice)return;t.p+=n*(Date.now()<t.x2?2:1)}
+function user(n){return U[n]||(U[n]={x:Math.random()*W,y:H*.9,t:null,big:0,jump:0,seen:0})}
+let Q=[],K=null,B=[],gol=null,nabiz=Date.now();
+function kart(e,alt){if(Q.length>8)return;const k={ad:(e.name||e.user)+(e.name&&e.name!=e.user?" @"+e.user:""),alt};if(e.foto){k.img=new Image();k.img.referrerPolicy="no-referrer";k.img.src=e.foto}Q.push(k)}
+const rakipler=t=>T.filter(x=>x!=t).sort((x,y)=>y.p-x.p);
+function cal(t,r,o){const s=Math.floor(r.p*o);r.p-=s;t.p+=s;return s}
+function on(e){
+ const u=user(e.user);u.seen=Date.now();
+ if(e.type=="chat"){const w=norm(e.text),n=T.find(t=>norm(t.k)==w||t.al.split(" ").includes(w));if(n){u.t=n;msg=(e.name||e.user)+" → "+n.k+" (kayıtlı)";const b=u.bek||[];u.bek=[];b.forEach(on)}return}
+ if(e.type=="follow"){kart(e,"TAKİP ETTİ!");if(u.t)add(u.t,50);return}
+ if(e.type=="gift"&&!u.t){(u.bek=u.bek||[]).push(e);msg=(e.name||e.user)+": takımını yaz, hediyen bekliyor!";return}
+ const t=u.t;if(!t)return;u.jump=Date.now()+1500;
+ if(e.type=="like"){add(t,e.count);const once=t.like||0;t.like=once+e.count;if(Math.floor(t.like/100)>Math.floor(once/100)){add(t,100);gol={t,z:Date.now()};msg=t.k+" 100 beğeni! +100"}}
+ if(e.type=="share")add(t,20);
+ if(e.type=="gift"){
+  const v=e.coins,n=e.count,puan=v>=99?200:v>=30?150:v>=10?100:v>=2?50:10;
+  let m="+"+puan*n;add(t,puan*n);
+  if(v>=1000){rakipler(t).forEach(r=>{cal(t,r,.1);r.ice=Date.now()+10000});m="FIRTINA! Herkes dondu"}
+  else if(v>=499){const r=rakipler(t)[0];m="HIRSIZ! "+r.k+" takımından "+cal(t,r,.2)+" puan"}
+  else if(v>=199){const r=rakipler(t)[0];r.ice=Date.now()+15000;m="BUZ! "+r.k+" 15 sn dondu"}
+  if(v>=30)u.big=Date.now()+20000;
+  if(v>=99)kart(e,t.k+": "+m);
+  if(B.length<20)B.push({x:u.x,y:u.y,t,z:Date.now(),r:v>=30?2:1});
+  msg=(e.name||e.user)+" ("+t.k+") "+m}
+}
+function efekt(now,s){
+ if(gol&&now-gol.z<1800){const k=(now-gol.z)/1800,[x,y]=pos(T.indexOf(gol.t));
+  for(let i=0;i<24;i++){g.fillStyle=i%2?gol.t.a:gol.t.b;const a=i*.262;g.fillRect(x+Math.cos(a)*k*s*(2+i%3),y+Math.sin(a)*k*s*(2+i%3)+k*k*s*2,6,9)}
+  text("GOOOL! "+gol.t.k,W/2,H*.145,H*.034,"#ffe45c")}
+ B=B.filter(b=>now-b.z<700);
+ B.forEach(b=>{const k=(now-b.z)/700,[x,y]=pos(T.indexOf(b.t));text("⚽",b.x+(x-b.x)*k,b.y+(y-b.y)*k-Math.sin(k*3.14)*s*2,s*.35*b.r)});
+ if(!K&&Q.length){K=Q.shift();K.z=now}
+ if(!K)return;if(now-K.z>2000){K=null;return}
+ const h=H*.058,y=H*.745,x=W*.12,r=h*.42,cx=x+h/2,cy=y+h/2;
+ g.fillStyle="#000c";g.fillRect(x,y,W*.76,h);
+ g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle="#555";g.fill();g.clip();
+ if(K.img&&K.img.complete&&K.img.naturalWidth)g.drawImage(K.img,cx-r,cy-r,r*2,r*2);else text(K.ad[0].toLocaleUpperCase("tr"),cx,cy+r*.35,r);
+ g.restore();
+ const m=x+h+(W*.76-h)/2,f=(s,yy,boy,col)=>{g.font="900 "+boy+"px system-ui";g.fillStyle=col;g.textAlign="center";g.fillText(s,m,yy,W*.76-h-10)};
+ f(K.ad,y+h*.45,h*.34,"#fff");f(K.alt,y+h*.82,h*.28,"#ffe45c")}
+function text(s,x,y,f,col="#fff"){g.font="900 "+f+"px system-ui";g.textAlign="center";g.lineJoin="round";g.lineWidth=f/5;g.strokeStyle="#000";g.strokeText(s,x,y,W*.96);g.fillStyle=col;g.fillText(s,x,y,W*.96)}
+function poly(col,p){g.fillStyle=col;g.beginPath();p.forEach(q=>g.lineTo(...q));g.fill()}
+function frame(){
+ const now=Date.now();
+ if(now>end){const w=lider();if(w.p){w.cup++;msg="ŞAMPİYON "+w.k+" 🏆"}T.forEach(t=>t.p=t.x2=t.ice=t.like=0);end=now+300000}
+ g.drawImage(bg,0,0,W,H);
+ const s=Math.min(W*.2,H*.072),lead=lider();
+ const left=Math.ceil((end-now)/1000);
+ text("⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0"),W/2,H*.05,H*.035);
+ text(msg,W/2,H*.1,H*.022,"#ffe45c");
+ T.forEach((t,i)=>{let[x,y]=pos(i);if(B.some(b=>b.t==t&&now-b.z>550))x+=Math.sin(now/20)*5;const h=s/2,d=s*.22;
+  if(t==lead&&t.p){g.strokeStyle="#ffe45c";g.lineWidth=5;g.beginPath();g.ellipse(x,y+h,s*.9,s*.35,0,0,7);g.stroke()}
+  g.fillStyle="#0005";g.beginPath();g.ellipse(x+d,y+h,s*.7,s*.18,0,0,7);g.fill();
+  poly(t.b,[[x-h,y-h],[x-h+d,y-h-d],[x+h+d,y-h-d],[x+h,y-h]]);
+  poly(t.b,[[x+h,y-h],[x+h+d,y-h-d],[x+h+d,y+h-d],[x+h,y+h]]);
+  poly("#fff4",[[x-h,y-h],[x-h+d,y-h-d],[x+h+d,y-h-d],[x+h,y-h]]);
+  poly("#0006",[[x+h,y-h],[x+h+d,y-h-d],[x+h+d,y+h-d],[x+h,y+h]]);
+  g.fillStyle=t.a;g.fillRect(x-h,y-h,s,s);g.fillStyle=t.b;g.fillRect(x-h,y-h,s/3,s);g.fillRect(x+h-s/3,y-h,s/3,s);
+  if(now<t.ice){g.fillStyle="#9fe8ffcc";g.fillRect(x-h,y-h,s,s)}
+  if(t.logo){const m=s*.8/Math.max(t.logo.width,t.logo.height),lw=t.logo.width*m,lh=t.logo.height*m;g.drawImage(t.logo,x-lw/2,y-s*.1-lh/2,lw,lh);text(t.k,x,y+s*.48,s*.24)}else text(t.k,x,y+s*.12,s*.32);text(t.p+(now<t.x2?" ×2":""),x,y-h-d-3,s*.3);
+  if(t.cup)text("🏆"+t.cup,x,y+h-3,s*.22)});
+ Object.entries(U).filter(([,u])=>u.t).sort((a,b)=>b[1].seen-a[1].seen).slice(0,40).forEach(([n,u])=>{if(!u.t)return;if(now-u.seen>240000)return;
+  const[x,y]=pos(T.indexOf(u.t));let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%997;
+  u.x+=(x+(h%100/100-.5)*s*1.6-u.x)*.04;u.y+=(y+s*.75+(h%7)*3-u.y)*.04;
+  const r=s*(now<u.big?.28:.16),j=now<u.jump?Math.abs(Math.sin(now/120))*r*2:0;
+  const fx=u.x-r/2,fy=u.y-r-j;g.fillStyle=u.t.b;g.fillRect(fx-r*.3,fy,r*1.6,r*.5);g.fillRect(fx,fy,r,r*1.4);g.fillStyle=u.t.a;g.fillRect(fx+r/3,fy,r/3,r*1.4);g.strokeStyle="#000a";g.lineWidth=1;g.strokeRect(fx,fy,r,r*1.4);
+  g.fillStyle="#f1c27d";g.beginPath();g.arc(u.x,u.y-r*1.5-j,r*.6,0,7);g.fill();
+  text(n.slice(0,10),u.x,u.y-r*2.4-j,Math.max(9,r*.8))});
+ ["Önce takımını yaz, sonra hediye at!","Hediyeler: +10 +50 +100 +150 +200","100 beğeni = GOL +100 | Büyük hediye: Buz, Hırsız"].forEach((l,i)=>text(l,W/2,H*(.84+.033*i),H*.019));
+ efekt(now,s);
+ if(now-nabiz>8000)text("BAĞLANTI DONDU: Termux'u kontrol et",W/2,H*.5,H*.022,"#ff5555");
+ }
+let son=0;(function dongu(z){requestAnimationFrame(dongu);if(z-son>=32){son=z;frame()}})(100);
+new EventSource("/olaylar").onmessage=m=>{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)};
+</script></html>
