@@ -98,6 +98,7 @@ function frame(){
   text(n.slice(0,10),u.x,u.y-r*2.4-j,Math.max(9,r*.8))});
  ["Önce takımını yaz, sonra hediye at!","Hediyeler: +10 +50 +100 +150 +200","100 beğeni = GOL +100 | Büyük hediye: Buz, Hırsız"].forEach((l,i)=>text(l,W/2,H*(.84+.033*i),H*.019));
  efekt(now,s);
+ text("@ardabeyy16 Takım Savaşları • Takip et",W/2,H*.965,H*.02,"#ffd500");
  }
 let son=0;(function dongu(z){requestAnimationFrame(dongu);if(z-son>=32){son=z;frame()}})(100);
 new EventSource("/olaylar").onmessage=m=>{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)};
