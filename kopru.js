@@ -49,10 +49,19 @@ function odaAc(ad) {
 }
 
 const GIRIS = `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Küp Kapışması</title><body style="font-family:system-ui;background:#070d2a;color:#fff;text-align:center;padding:40px 16px">
+<title>Küp Kapışması</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui;color:#fff;text-align:center;display:flex;align-items:center;justify-content:center;padding:20px;
+background:radial-gradient(circle at 8% 4%,#fff 0,#cfe0ff66 4%,transparent 30%),radial-gradient(circle at 92% 4%,#fff 0,#cfe0ff66 4%,transparent 30%),linear-gradient(#050a24 0,#1b2a5c 55%,#0d3b22 55.3%,#14662f 100%) fixed}
+body:before{content:"";position:fixed;left:0;right:0;bottom:0;height:45%;z-index:-1;background:repeating-linear-gradient(#ffffff0d 0 34px,transparent 34px 68px)}
+body:after{content:"";position:fixed;left:50%;top:78%;width:260px;height:110px;margin-left:-130px;border:3px solid #fff5;border-radius:50%;z-index:-1}
+main{width:100%;max-width:380px;background:#070d2ad9;border:2px solid #ffd50066;border-radius:24px;padding:28px 20px;box-shadow:0 20px 50px #0009}
+h1{margin:6px 0;color:#ffd500;font-size:30px;text-shadow:0 3px 0 #000}.top{font-size:54px}
+input,button{width:100%;font-size:18px;padding:14px;border:0;border-radius:14px;margin-top:10px;text-align:center}
+button{background:linear-gradient(#ffe45c,#ffb800);color:#1a1200;font-weight:800}a{color:#ffd500}
+</style></head><body><main><div class="top">⚽🏆</div>
 <h1>Bayraklı Küp Kapışması</h1><p>TikTok kullanıcı adını yaz (@ olmadan)</p>
-<form id="f"><input id="u" placeholder="kullaniciadi" required autocapitalize="off" autocorrect="off" style="font-size:18px;padding:12px">
-<button style="font-size:18px;padding:12px">Başlat</button></form><p id="m" style="color:#ffd500"></p><p><a style="color:#ffd500" href="?user=demo">Demo</a></p>
+<form id="f"><input id="u" placeholder="kullaniciadi" required autocapitalize="off" autocorrect="off">
+<button>Başlat</button></form><p id="m" style="color:#ffd500"></p><p><a style="color:#ffd500" href="?user=demo">Demo</a></p>
 <script>
 f.onsubmit=async e=>{e.preventDefault();const ad=u.value.trim().replace(/^@/,"").toLowerCase();
  if(!/^[a-z0-9._]{2,24}$/.test(ad)){m.textContent="Kullanıcı adını kontrol et (görünen isim değil).";return}
@@ -62,7 +71,7 @@ f.onsubmit=async e=>{e.preventDefault();const ad=u.value.trim().replace(/^@/,"")
   m.textContent=j.yayinda===false?"Bu hesap şu an yayında görünmüyor. Yayını açıp tekrar dene.":"Kontrol edilemedi. ";
   if(j.yayinda!==false){const b=document.createElement("button");b.textContent="Yine de başlat";b.onclick=git;m.append(b)}
  }catch(x){m.textContent="Sunucuya ulaşılamadı, tekrar dene."}};
-</script></body></html>`;
+</script></main></body></html>`;
 
 process.on("uncaughtException", e => console.log("Hata:", e.message));
 process.on("unhandledRejection", e => console.log("Hata:", e?.message || e));
