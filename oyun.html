@@ -322,7 +322,12 @@ document.getElementById("hizli-demo").onclick=()=>{
 document.getElementById("yayin-baslat-btn").onclick=()=>{
  const webUrl="https://www.tiktok.com/";
  const appUrl="tiktok://live";
+ const mobilMi=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"");
  anaGirisDurum.textContent="TikTok açılıyor...";
+ if(!mobilMi){
+  window.open(webUrl,"_blank","noopener,noreferrer");
+  return;
+ }
  let uygulamaAcildi=false;
  const gizlilikDegisti=()=>{if(document.hidden||document.webkitHidden)uygulamaAcildi=true};
  document.addEventListener("visibilitychange",gizlilikDegisti,{once:true});
