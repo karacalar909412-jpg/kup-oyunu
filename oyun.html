@@ -60,6 +60,7 @@
         <button id="hizli-tiktok" class="sosyal-mini" type="button">TikTok</button>
         <button id="hizli-facebook" class="sosyal-mini" type="button">Facebook</button>
       </div>
+      <button id="hizli-demo" class="menu-btn" type="button" style="padding:8px;font-size:12px">Demo Modu (Test Yayını)</button>
     </div>
     <select id="ana-tur-sec" class="login-input" style="background:#fff;color:#0b1240;font-weight:800;text-align:center">
       <option value="1" selected>1 Tur</option>
@@ -161,6 +162,7 @@ function profilYaz(veri){
 const savedTur=+profilOku().tur||+localStorage.getItem("ts_tur");
 let N=[1,3,5].includes(+params.get("tur"))?+params.get("tur"):([1,3,5].includes(savedTur)?savedTur:1);
 let aktifKullanici=params.get("user")||params.get("ad")||params.get("kullanici")||profilOku().kullanici||localStorage.getItem("ts_user")||"";
+let demoModuAktif=params.get("demo")==="1";
 if(params.get("tur")&&[1,3,5].includes(+params.get("tur")))localStorage.setItem("ts_tur",params.get("tur"));
 if(params.get("user")||params.get("ad")||params.get("kullanici"))localStorage.setItem("ts_user",aktifKullanici);
 let authModu="giris";
@@ -219,6 +221,7 @@ function ayarlariYenile(){
 }
 function hesapVerileriniUygula(hesap,veri){
  aktifHesap=hesap;
+ demoModuAktif=false;
  localStorage.setItem("ts_aktif_hesap",JSON.stringify(aktifHesap));
  const turDegeri=veri&&[1,3,5].includes(+veri.tur)?+veri.tur:+profilOku().tur;
  if([1,3,5].includes(turDegeri)){N=turDegeri;localStorage.setItem("ts_tur",String(N))}
@@ -227,6 +230,7 @@ function hesapVerileriniUygula(hesap,veri){
  localStorage.setItem("ts_user",aktifKullanici);
  profilYaz({tur:N,kullanici:aktifKullanici});
  ayarlariYenile();
+ yayinAkisiniBagla();
 }
 async function sunucuHesapIstegi(endpoint,govde){
  if(!location.hostname||!location.protocol.startsWith("http"))return null;
@@ -303,8 +307,20 @@ authGonder.onclick=async()=>{
 document.getElementById("hizli-google").onclick=()=>saglayiciIleGir("Google");
 document.getElementById("hizli-tiktok").onclick=()=>saglayiciIleGir("TikTok");
 document.getElementById("hizli-facebook").onclick=()=>saglayiciIleGir("Facebook");
+document.getElementById("hizli-demo").onclick=()=>{
+ demoModuAktif=true;
+ aktifKullanici="demo";
+ localStorage.setItem("ts_user","demo");
+ const yeniTur=+anaTurSec.value;
+ if([1,3,5].includes(yeniTur)){N=yeniTur;localStorage.setItem("ts_tur",String(N))}
+ anaGirisDurum.textContent="Demo modu seçildi.";
+ anaGirisEkrani.classList.remove("aktif");
+ yayinAkisiniBagla();
+ oyunuDevam();
+};
 function cikisYap(){
  aktifHesap=null;
+ demoModuAktif=false;
  localStorage.removeItem("ts_aktif_hesap");
  if(oturumToken){
   sunucuHesapIstegi("/api/cikis",{});
@@ -327,11 +343,18 @@ anaTurSec.onchange=()=>{
 document.getElementById("ana-baslat-btn").onclick=()=>{
  const yeniTur=+anaTurSec.value;
  if([1,3,5].includes(yeniTur)){N=yeniTur;localStorage.setItem("ts_tur",String(N))}
- const girilenAd=(authKullanici.value||"").trim();
- if(girilenAd){aktifKullanici=girilenAd;localStorage.setItem("ts_user",aktifKullanici)}
+ const girilenAd=(authKullanici.value||"").trim()||(aktifHesap?aktifHesap.ad:"")||aktifKullanici;
+ if(girilenAd){
+  aktifKullanici=girilenAd;
+  demoModuAktif=girilenAd.toLowerCase()==="demo";
+  localStorage.setItem("ts_user",aktifKullanici);
+ }else{
+  demoModuAktif=false;
+ }
  profilYaz({tur:N,kullanici:aktifKullanici});
  if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
  anaGirisEkrani.classList.remove("aktif");
+ yayinAkisiniBagla();
  oyunuDevam();
 };
 document.getElementById("giris-google").onclick=()=>saglayiciIleGir("Google");
@@ -346,6 +369,7 @@ document.getElementById("ayar-kaydet").onclick=()=>{
  }
  const yeniAd=(girisAdInput.value||"").trim();
  aktifKullanici=yeniAd;
+ demoModuAktif=yeniAd.toLowerCase()==="demo";
  localStorage.setItem("ts_user",aktifKullanici);
  profilYaz({tur:N,kullanici:aktifKullanici});
  if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
@@ -353,6 +377,7 @@ document.getElementById("ayar-kaydet").onclick=()=>{
  durdurMenusu.classList.add("aktif");
  ayarTurBilgi.textContent=tur+"/"+N+" Tur";
  anaEkranSenkronize();
+ yayinAkisiniBagla();
 };
 function oyunuDurdur(){
  if(durdu)return;durdu=true;durmaAni=Date.now();
@@ -419,7 +444,7 @@ function on(e){
   let m="+"+puan*n;add(t,puan*n);
   if(v>=1000){rakipler(t).forEach(r=>{cal(t,r,.1);r.ice=Date.now()+10000});m="FIRTINA! Herkes dondu"}
   else if(v>=499){const r=rakipler(t)[0];m="HIRSIZ! "+r.k+" takımından "+cal(t,r,.2)+" puan"}
-  else if(v>=199){const r=rakipler(t)[0];r.ice=Date.now()+15000;m="BUZ! "+r.k+" 15 sn dondu"}
+  else if(v>=199){const r=rakipler(t)[0];m="BUZ! "+r.k+" 15 sn dondu"}
   if(v>=30)u.big=Date.now()+20000;
   if(v>=99)kart(e,t.k+": "+m);
   if(B.length<20)B.push({x:u.x,y:u.y,t,z:Date.now(),r:v>=30?2:1});
@@ -496,5 +521,14 @@ function frame(){
  text("@ardabeyy16 Takım Savaşları • Takip et",W/2,H*.965,H*.02,"#ffd500");
  }
 let son=0;(function dongu(z){requestAnimationFrame(dongu);if(z-son>=32){son=z;frame()}})(100);
-new EventSource("/olaylar").onmessage=m=>{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)};
+let olayAkisi=null;
+function yayinAkisiniBagla(){
+ if(olayAkisi){try{olayAkisi.close()}catch(e){}}
+ const girilen=(aktifKullanici||(aktifHesap?aktifHesap.ad:"")).trim().replace(/^@/,"");
+ const hedef=demoModuAktif?"demo":girilen;
+ if(!hedef){olayAkisi=null;return}
+ olayAkisi=new EventSource("/olaylar?kanal="+encodeURIComponent(hedef));
+ olayAkisi.onmessage=m=>{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)};
+}
+yayinAkisiniBagla();
 </script></html>
