@@ -49,7 +49,7 @@ function odaAc(ad) {
 }
 
 const GIRIS = `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Küp Kapışması</title><style>
+<title>@ardabeyy16 Takım Savaşları</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui;color:#fff;text-align:center;display:flex;align-items:center;justify-content:center;padding:20px;
 background:radial-gradient(circle at 8% 4%,#fff 0,#cfe0ff66 4%,transparent 30%),radial-gradient(circle at 92% 4%,#fff 0,#cfe0ff66 4%,transparent 30%),linear-gradient(#050a24 0,#1b2a5c 55%,#0d3b22 55.3%,#14662f 100%) fixed}
 body:before{content:"";position:fixed;left:0;right:0;bottom:0;height:45%;z-index:-1;background:repeating-linear-gradient(#ffffff0d 0 34px,transparent 34px 68px)}
@@ -57,9 +57,9 @@ body:after{content:"";position:fixed;left:50%;top:78%;width:260px;height:110px;m
 main{width:100%;max-width:380px;background:#070d2ad9;border:2px solid #ffd50066;border-radius:24px;padding:28px 20px;box-shadow:0 20px 50px #0009}
 h1{margin:6px 0;color:#ffd500;font-size:30px;text-shadow:0 3px 0 #000}.top{font-size:54px}
 input,button{width:100%;font-size:18px;padding:14px;border:0;border-radius:14px;margin-top:10px;text-align:center}
-button{background:linear-gradient(#ffe45c,#ffb800);color:#1a1200;font-weight:800}a{color:#ffd500}
+button{background:linear-gradient(#ffe45c,#ffb800);color:#1a1200;font-weight:800}a{color:#ffd500}.takip{display:inline-block;background:#fe2c55;color:#fff;text-decoration:none;font-weight:800;padding:10px 26px;border-radius:30px;margin:6px 0}small{display:block;margin-top:14px;opacity:.75}
 </style></head><body><main><div class="top">⚽🏆</div>
-<h1>Bayraklı Küp Kapışması</h1><p>TikTok kullanıcı adını yaz (@ olmadan)</p>
+<h1>@ardabeyy16<br>Takım Savaşları</h1><a class="takip" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener">➕ Takip et</a><p>TikTok kullanıcı adını yaz (@ olmadan)</p>
 <form id="f"><input id="u" placeholder="kullaniciadi" required autocapitalize="off" autocorrect="off">
 <button>Başlat</button></form><p id="m" style="color:#ffd500"></p><p><a style="color:#ffd500" href="?user=demo">Demo</a></p>
 <script>
@@ -68,10 +68,9 @@ f.onsubmit=async e=>{e.preventDefault();const ad=u.value.trim().replace(/^@/,"")
  m.textContent="Kontrol ediliyor...";const git=()=>location.search="?user="+ad;
  try{const j=await(await fetch("/kontrol?user="+ad)).json();
   if(j.yayinda===true)return git();
-  m.textContent=j.yayinda===false?"Bu hesap şu an yayında görünmüyor. Yayını açıp tekrar dene.":"Kontrol edilemedi. ";
-  if(j.yayinda!==false){const b=document.createElement("button");b.textContent="Yine de başlat";b.onclick=git;m.append(b)}
+  m.textContent="Bu kullanıcı şu anda canlı yayında değil.";
  }catch(x){m.textContent="Sunucuya ulaşılamadı, tekrar dene."}};
-</script></main></body></html>`;
+</script><small>Bu site @ardabeyy16 tarafından yapıldı 💛</small></main></body></html>`;
 
 process.on("uncaughtException", e => console.log("Hata:", e.message));
 process.on("unhandledRejection", e => console.log("Hata:", e?.message || e));
