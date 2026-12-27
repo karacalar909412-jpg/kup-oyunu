@@ -7,6 +7,10 @@
   #durdur-btn{position:fixed;top:6px;left:6px;z-index:20;height:22px;padding:0 7px;gap:4px;background:rgba(10,138,58,.92);color:#fff;border:1px solid rgba(255,255,255,.85);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;line-height:1;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
   #durdur-btn:active{transform:scale(.95)}
   #durdur-btn svg{width:9px;height:9px;fill:currentColor;display:block;flex-shrink:0}
+  #ana-ayarlar-btn{position:fixed;top:6px;right:6px;z-index:26;height:22px;padding:0 7px;gap:4px;background:rgba(17,28,82,.92);color:#ffd500;border:1px solid rgba(255,213,0,.85);border-radius:6px;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;line-height:1;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .giris-ekrani.aktif #ana-ayarlar-btn{display:flex}
+  #ana-ayarlar-btn:active{transform:scale(.95)}
+  #ana-ayarlar-btn svg{width:10px;height:10px;fill:currentColor;display:block;flex-shrink:0}
   .menu-katman{position:fixed;inset:0;z-index:30;background:rgba(5,10,36,.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
   .menu-katman.aktif{display:flex}
   .menu-kutu{background:linear-gradient(180deg,#111c52 0%,#0b1240 100%);border:2px solid #ffd500;border-radius:20px;padding:20px 18px;width:100%;max-width:270px;display:flex;flex-direction:column;gap:9px;text-align:center;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.6)}
@@ -39,6 +43,7 @@
 </style>
 <button id="durdur-btn" type="button" aria-label="Duraklat"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Duraklat</span></button>
 <div id="ana-giris-ekrani" class="giris-ekrani aktif">
+  <button id="ana-ayarlar-btn" type="button" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg><span>Ayarlar</span></button>
   <div class="giris-kart">
     <div style="font-size:28px">⚽ 🏆</div>
     <div class="giris-baslik">@ardabeyy16<br>Takım Savaşları</div>
@@ -70,6 +75,11 @@
     <button id="ana-baslat-btn" class="menu-btn ana" type="button">Başlat</button>
     <button id="yayin-baslat-btn" class="menu-btn" type="button" style="background:#fe2c55;color:#fff;border:none;box-shadow:0 3px 10px rgba(254,44,85,.35);display:inline-flex;align-items:center;justify-content:center;gap:7px"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="2.7" fill="currentColor"/><path d="M8.6 8.6a4.8 4.8 0 0 0 0 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg><span>Yayın Başlat</span></button>
     <div id="ana-giris-durum" class="giris-durum"></div>
+    <div class="menu-imza">
+      <div class="menu-kullanici">@ardabeyy16</div>
+      <a class="menu-takip-btn" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener noreferrer">+ Takip et</a>
+      <div class="menu-oyun-adi">@ardabeyy16 Takım Savaşları</div>
+    </div>
     <div class="menu-oyun-adi">Bu site @ardabeyy16 tarafından yapıldı 💚🤍</div>
   </div>
 </div>
@@ -112,6 +122,14 @@
       <span>Mevcut Tur</span>
       <span id="ayar-tur-bilgi" style="color:#ffe45c">1/1</span>
     </div>
+    <div class="ayar-satir">
+      <span>Müzik</span>
+      <button id="ayar-muzik-btn" class="cikis-mini" type="button" style="background:#0a8a3a;padding:5px 10px">Açık</button>
+    </div>
+    <div class="ayar-satir">
+      <span>Ses Efektleri</span>
+      <button id="ayar-ses-btn" class="cikis-mini" type="button" style="background:#0a8a3a;padding:5px 10px">Açık</button>
+    </div>
     <button id="ayar-kaydet" class="menu-btn ana" type="button">Kaydet ve Geri</button>
   </div>
 </div>
@@ -124,6 +142,31 @@ const norm=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ç/g,"c").re
 const c=document.querySelector("canvas"),g=c.getContext("2d");
 let W,H,U={},msg="Takımının adını yaz!",end=Date.now()+300000;
 let durdu=false,durmaAni=0;
+let muzikAcik=localStorage.getItem("ts_muzik")!=="0";
+let sesEfektiAcik=localStorage.getItem("ts_ses_efekti")!=="0";
+let takipSesAudio=null;
+const takipPuanSayaclari={};
+function takipSesiCal(){
+ if(durdu||!sesEfektiAcik)return;
+ try{
+  if(takipSesAudio){
+   try{takipSesAudio.pause();takipSesAudio.currentTime=0}catch(e){}
+  }
+  const adaylar=["/sesler/takip.mp3","/sesler/takip.ogg","/sesler/takip.wav","/sesler/takip.m4a"];
+  let idx=0;
+  const dene=()=>{
+   if(idx>=adaylar.length)return;
+   try{
+    const ses=new Audio(adaylar[idx++]);
+    ses.volume=.85;
+    takipSesAudio=ses;
+    ses.onerror=()=>dene();
+    ses.play().catch(()=>{});
+   }catch(e){}
+  };
+  dene();
+ }catch(e){}
+}
 const bg=document.createElement("canvas");
 function size(){W=Math.min(innerWidth,innerHeight*9/16);H=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);
  for(const k of[c,bg]){k.width=W*d;k.height=H*d;k.getContext("2d").setTransform(d,0,0,d,0,0)}
@@ -191,6 +234,30 @@ const girisAdInput=document.getElementById("giris-ad-input");
 const hesapKutusu=document.getElementById("hesap-kutusu");
 const hesapBilgi=document.getElementById("hesap-bilgi");
 const girisButonlari=document.getElementById("giris-butonlari");
+const ayarMuzikBtn=document.getElementById("ayar-muzik-btn");
+const ayarSesBtn=document.getElementById("ayar-ses-btn");
+let ayarKaynakMenusu="durdur";
+function sesButonlariniGuncelle(){
+ ayarMuzikBtn.textContent=muzikAcik?"Açık":"Kapalı";
+ ayarMuzikBtn.style.background=muzikAcik?"#0a8a3a":"#fe2c55";
+ ayarSesBtn.textContent=sesEfektiAcik?"Açık":"Kapalı";
+ ayarSesBtn.style.background=sesEfektiAcik?"#0a8a3a":"#fe2c55";
+ if(!muzikAcik&&takipSesAudio){
+  try{takipSesAudio.pause()}catch(e){}
+ }
+}
+ayarMuzikBtn.onclick=()=>{
+ muzikAcik=!muzikAcik;
+ localStorage.setItem("ts_muzik",muzikAcik?"1":"0");
+ profilYaz({muzik:muzikAcik});
+ sesButonlariniGuncelle();
+};
+ayarSesBtn.onclick=()=>{
+ sesEfektiAcik=!sesEfektiAcik;
+ localStorage.setItem("ts_ses_efekti",sesEfektiAcik?"1":"0");
+ profilYaz({sesEfekti:sesEfektiAcik});
+ sesButonlariniGuncelle();
+};
 const iconPause='<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Duraklat</span>';
 const iconPlay='<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg><span>Devam et</span>';
 function anaEkranSenkronize(){
@@ -207,6 +274,8 @@ function anaEkranSenkronize(){
 }
 function ayarlariYenile(){
  const p=profilOku();
+ if(typeof p.muzik==="boolean"){muzikAcik=p.muzik;localStorage.setItem("ts_muzik",muzikAcik?"1":"0")}
+ if(typeof p.sesEfekti==="boolean"){sesEfektiAcik=p.sesEfekti;localStorage.setItem("ts_ses_efekti",sesEfektiAcik?"1":"0")}
  ayarTurSec.value=String(N);
  ayarTurBilgi.textContent=tur+"/"+N+" Tur";
  girisAdInput.value=aktifKullanici||p.kullanici||(aktifHesap?aktifHesap.ad:"");
@@ -218,6 +287,7 @@ function ayarlariYenile(){
   hesapKutusu.style.display="none";
   girisButonlari.style.display="flex";
  }
+ sesButonlariniGuncelle();
  anaEkranSenkronize();
 }
 function hesapVerileriniUygula(hesap,veri){
@@ -383,6 +453,11 @@ document.getElementById("ana-baslat-btn").onclick=()=>{
  yayinAkisiniBagla();
  oyunuDevam();
 };
+document.getElementById("ana-ayarlar-btn").onclick=()=>{
+ ayarKaynakMenusu="ana";
+ ayarlariYenile();
+ ayarlarMenusu.classList.add("aktif");
+};
 document.getElementById("giris-google").onclick=()=>saglayiciIleGir("Google");
 document.getElementById("giris-tiktok").onclick=()=>saglayiciIleGir("TikTok");
 document.getElementById("giris-facebook").onclick=()=>saglayiciIleGir("Facebook");
@@ -400,7 +475,12 @@ document.getElementById("ayar-kaydet").onclick=()=>{
  profilYaz({tur:N,kullanici:aktifKullanici});
  if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
  ayarlarMenusu.classList.remove("aktif");
- durdurMenusu.classList.add("aktif");
+ if(ayarKaynakMenusu==="ana"){
+  anaEkranSenkronize();
+  anaGirisEkrani.classList.add("aktif");
+ }else{
+  durdurMenusu.classList.add("aktif");
+ }
  ayarTurBilgi.textContent=tur+"/"+N+" Tur";
  anaEkranSenkronize();
  yayinAkisiniBagla();
@@ -420,6 +500,7 @@ function oyunuDevam(){
 }
 function oyunuYeniden(){
  durdu=false;tur=1;gecmis=[];ertele=[];Q=[];K=null;
+ Object.keys(takipPuanSayaclari).forEach(k=>delete takipPuanSayaclari[k]);
  T.forEach(t=>t.top=t.cup=0);sifirla();
  faz="say";fazT=Date.now()+3500;msg="Takımının adını yaz!";
  durdurBtn.innerHTML=iconPause;
@@ -446,7 +527,7 @@ document.getElementById("menu-anamenu").onclick=()=>{
  anaEkranSenkronize();
  anaGirisEkrani.classList.add("aktif");
 };
-document.getElementById("menu-ayarlar").onclick=()=>{ayarlariYenile();durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.add("aktif")};
+document.getElementById("menu-ayarlar").onclick=()=>{ayarKaynakMenusu="durdur";ayarlariYenile();durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.add("aktif")};
 anaEkranSenkronize();
 const authDurumParam=params.get("auth");
 const authSaglayiciParam=params.get("provider");
@@ -470,7 +551,19 @@ function on(e){
  if(faz!="oyun"&&e.type!="chat"){if(ertele.length<200)ertele.push(e);return}
  if(e.type=="puan"){if(u.t)add(u.t,e.n);return}
  if(e.type=="chat"){const w=norm(e.text),n=T.find(t=>norm(t.k)==w||t.al.split(" ").includes(w));if(n){u.t=n;msg=(e.name||e.user)+" → "+n.k+" (kayıtlı)";const b=u.bek||[];u.bek=[];b.forEach(on)}return}
- if(e.type=="follow"){kart(e,"TAKİP ETTİ!");if(u.t)add(u.t,5);else(u.bek=u.bek||[]).push({type:"puan",user:e.user,n:5});return}
+ if(e.type=="follow"){
+  kart(e,"TAKİP ETTİ!");
+  takipSesiCal();
+  const kisiAnahtari=norm(e.user||e.name||"izleyici")||"izleyici";
+  const mevcutAdet=takipPuanSayaclari[kisiAnahtari]||0;
+  if(mevcutAdet<5){
+   takipPuanSayaclari[kisiAnahtari]=mevcutAdet+1;
+   if(u.t)add(u.t,5);else(u.bek=u.bek||[]).push({type:"puan",user:e.user,n:5});
+  }else{
+   msg=(e.name||e.user)+": takip puan sınırı (5) doldu!";
+  }
+  return;
+ }
  if(e.type=="gift"&&!u.t){(u.bek=u.bek||[]).push(e);msg=(e.name||e.user)+": takımını yaz, hediyen bekliyor!";return}
  const t=u.t;if(!t){if((u.bek=u.bek||[]).length<30)u.bek.push(e);return}u.jump=Date.now()+1500;
  if(e.type=="like"){add(t,e.count);const once=t.like||0;t.like=once+e.count;if(Math.floor(t.like/100)>Math.floor(once/100)){add(t,50);gol={t,z:Date.now()};msg=t.k+" 100 beğeni! +50"}}
@@ -504,67 +597,74 @@ function efekt(now,s){
 function text(s,x,y,f,col="#fff"){g.font="900 "+f+"px system-ui";g.textAlign="center";g.lineJoin="round";g.lineWidth=f/5;g.strokeStyle="#000";g.strokeText(s,x,y,W*.96);g.fillStyle=col;g.fillText(s,x,y,W*.96)}
 function poly(col,p){g.fillStyle=col;g.beginPath();p.forEach(q=>g.lineTo(...q));g.fill()}
 function frame(){
- const now=durdu?durmaAni:Date.now();
- if(faz=="oyun"&&now>end){const w=lider();sampiyon=w.p?{t:w,p:w.p}:null;if(sampiyon)w.cup++;
-  T.forEach(t=>t.top=(t.top||0)+t.p);gecmis.push(sampiyon?w.k:"-");faz=sampiyon?"sampiyon":"ara";fazT=now+(sampiyon?7000:0)}
- if(faz!="oyun"&&now>=fazT){
-  if(faz=="sampiyon"||faz=="ara"){if(tur>=N){faz="final";fazT=now+15000}else{faz="say";tur++;fazT=now+5500;sifirla()}}
-  else if(faz=="final"){faz="say";tur=1;gecmis=[];T.forEach(t=>t.top=t.cup=0);sifirla();fazT=now+5500}
-  else{faz="oyun";seri++;Object.values(U).forEach(u=>{u.go=0;u.x=Math.random()*W;u.y=H*.9});end=now+300000;msg=tur+". TUR BAŞLADI!";const b=ertele;ertele=[];b.forEach(on)}}
- g.drawImage(bg,0,0,W,H);
- if(faz=="oyun")Object.values(U).forEach(u=>{if(!u.t||u.tk==seri||now-u.seen>240000)return;u.go=u.go||now;if(now-u.go>1000){u.tk=seri;add(u.t,5)}});
- const s=Math.min(W*.2,H*.072),lead=lider();
- const left=faz=="oyun"?Math.max(0,Math.ceil((end-now)/1000)):300;
- text(tur+"/"+N+" TUR  ⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0"),W/2,H*.05,H*.035);
- text(msg,W/2,H*.1,H*.022,"#ffe45c");
- T.forEach((t,i)=>{let[x,y]=pos(i);if(B.some(b=>b.t==t&&now-b.z>550))x+=Math.sin(now/20)*5;const h=s/2,d=s*.22;
-  if(t==lead&&t.p){g.strokeStyle="#ffe45c";g.lineWidth=5;g.beginPath();g.ellipse(x,y+h,s*.9,s*.35,0,0,7);g.stroke()}
-  g.fillStyle="#0005";g.beginPath();g.ellipse(x+d,y+h,s*.7,s*.18,0,0,7);g.fill();
-  poly(t.b,[[x-h,y-h],[x-h+d,y-h-d],[x+h+d,y-h-d],[x+h,y-h]]);
-  poly(t.b,[[x+h,y-h],[x+h+d,y-h-d],[x+h+d,y+h-d],[x+h,y+h]]);
-  poly("#fff4",[[x-h,y-h],[x-h+d,y-h-d],[x+h+d,y-h-d],[x+h,y-h]]);
-  poly("#0006",[[x+h,y-h],[x+h+d,y-h-d],[x+h+d,y+h-d],[x+h,y+h]]);
-  g.fillStyle=t.a;g.fillRect(x-h,y-h,s,s);g.fillStyle=t.b;g.fillRect(x-h,y-h,s/3,s);g.fillRect(x+h-s/3,y-h,s/3,s);
-  if(now<t.ice){g.fillStyle="#9fe8ffcc";g.fillRect(x-h,y-h,s,s)}
-  if(t.logo){const m=s*.8/Math.max(t.logo.width,t.logo.height),lw=t.logo.width*m,lh=t.logo.height*m;g.drawImage(t.logo,x-lw/2,y-s*.1-lh/2,lw,lh);text(t.k,x,y+s*.48,s*.24)}else text(t.k,x,y+s*.12,s*.32);
-  if(t.cup)text("🏆"+t.cup,x,y+h-3,s*.22)});
- Object.entries(U).filter(([,u])=>u.t&&faz=="oyun").sort((a,b)=>b[1].seen-a[1].seen).filter((v,i,a)=>a.slice(0,i).filter(w=>w[1].t==v[1].t).length<4).forEach(([n,u])=>{if(!u.t)return;if(now-u.seen>240000)return;
-  const[x,y]=pos(T.indexOf(u.t));let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%997;
-  u.x+=(x+(h%100/100-.5)*s*1.6-u.x)*.08;u.y+=(y+s*.75+(h%7)*3-u.y)*.08;
-  const r=s*(now<u.big?.28:.16),j=now<u.jump?Math.abs(Math.sin(now/120))*r*2:0;
-  const fx=u.x-r/2,fy=u.y-r-j;g.fillStyle=u.t.b;g.fillRect(fx-r*.3,fy,r*1.6,r*.5);g.fillRect(fx,fy,r,r*1.4);g.fillStyle=u.t.a;g.fillRect(fx+r/3,fy,r/3,r*1.4);g.strokeStyle="#000a";g.lineWidth=1;g.strokeRect(fx,fy,r,r*1.4);
-  g.fillStyle="#f1c27d";g.beginPath();g.arc(u.x,u.y-r*1.5-j,r*.6,0,7);g.fill();
-  text(n.slice(0,10),u.x,u.y-r*2.4-j,Math.max(9,r*.8))});
- T.forEach((t,i)=>{const[x,y]=pos(i),v=(now<t.ice?"❄ ":"")+t.p+(now<t.x2?" ×2":""),yy=y-s/2-s*.22-3;
-  g.font="900 "+s*.32+"px system-ui";const w=g.measureText(v).width+10;g.fillStyle="#000c";g.fillRect(x-w/2,yy-s*.29,w,s*.38);text(v,x,yy,s*.32)});
- ["Önce takımını yaz, sonra hediye at!","Hediyeler: +10 +50 +100 +150 +200","Katıl +5 | Takip +5 | 100 beğeni = GOL +50 | Büyük hediye"].forEach((l,i)=>text(l,W/2,H*(.84+.033*i),H*.019));
- efekt(now,s);
- if(faz=="say"){g.fillStyle="#000b";g.fillRect(0,0,W,H);const k=Math.ceil((fazT-now)/1000);
-  text(tur==N&&N>1?"FİNAL TURU":tur+". TUR BAŞLIYOR",W/2,H*.34,H*.04,"#ffe45c");text(k>3?"Hazır ol!":String(Math.max(1,k)),W/2,H*.52,k>3?H*.06:H*.16);text("Takımını yaz!",W/2,H*.66,H*.028)}
- if(faz=="final"){g.fillStyle="#000d";g.fillRect(0,0,W,H);g.fillStyle="#ffd500";g.fillRect(W*.06-4,H*.13-4,W*.88+8,H*.7+8);g.fillStyle="#0b1240";g.fillRect(W*.06,H*.13,W*.88,H*.7);
-  text("🏁 TURNUVA SONUCU",W/2,H*.19,H*.033,"#ffe45c");
-  gecmis.forEach((k,i)=>text((i+1)+". Tur şampiyonu: "+k,W/2,H*(.245+.035*i),H*.022));
-  const l=sirala().slice(0,5);text(l.length?"SIRALAMA":"Puan alan takım yok",W/2,H*.45,H*.028,"#ffe45c");
-  l.forEach((t,i)=>{const y=H*(.51+.065*i);g.fillStyle=i?"#ffffff1a":"#ffd50055";g.fillRect(W*.1,y-H*.038,W*.8,H*.056);
-   text(["🥇","🥈","🥉","4.","5."][i]+" "+t.k+"  🏆"+t.cup+"  ort. "+Math.round(t.top/N),W/2,y,H*.025)})}
- if(faz=="sampiyon"){const t=sampiyon.t,k=1-(fazT-now)/7000,b=Math.min(1,k*6);g.fillStyle="#000c";g.fillRect(0,0,W,H);
-  for(let i=0;i<90;i++){g.fillStyle=["#ffd500",t.a,t.b,"#fff"][i%4];g.fillRect((i*83.7)%W+Math.sin(now/200+i)*8,(i*47.3+now*(.08+i%5*.03))%H,7,11)}
-  g.save();g.translate(W/2,H*.47);g.scale(b,b);const w=W*.8,h=H*.5;g.fillStyle="#ffd500";g.fillRect(-w/2-5,-h/2-5,w+10,h+10);g.fillStyle="#0b1240";g.fillRect(-w/2,-h/2,w,h);
-  text("🏆 ŞAMPİYON 🏆",0,-h*.37,H*.035,"#ffe45c");const m=w*.42;
-  g.fillStyle=t.a;g.fillRect(-m/2,-h*.25,m,m);g.fillStyle=t.b;g.fillRect(-m/2,-h*.25,m/3,m);g.fillRect(m/6,-h*.25,m/3,m);
-  if(t.logo){const o=m*.85/Math.max(t.logo.width,t.logo.height);g.drawImage(t.logo,-t.logo.width*o/2,-h*.25+m/2-t.logo.height*o/2,t.logo.width*o,t.logo.height*o)}
-  text(t.k,0,h*.26,H*.055);text(sampiyon.p+" puan • "+t.cup+". kupa",0,h*.38,H*.026,"#ffe45c");g.restore()}
- text("@ardabeyy16 Takım Savaşları • Takip et",W/2,H*.965,H*.02,"#ffd500");
- }
-let son=0;(function dongu(z){requestAnimationFrame(dongu);if(z-son>=32){son=z;frame()}})(100);
+ try{
+  const now=durdu?durmaAni:Date.now();
+  if(faz=="oyun"&&now>end){const w=lider();sampiyon=w.p?{t:w,p:w.p}:null;if(sampiyon)w.cup++;
+   T.forEach(t=>t.top=(t.top||0)+t.p);gecmis.push(sampiyon?w.k:"-");faz=sampiyon?"sampiyon":"ara";fazT=now+(sampiyon?7000:0)}
+  if(faz!="oyun"&&now>=fazT){
+   if(faz=="sampiyon"||faz=="ara"){if(tur>=N){faz="final";fazT=now+15000}else{faz="say";tur++;fazT=now+5500;sifirla()}}
+   else if(faz=="final"){faz="say";tur=1;gecmis=[];T.forEach(t=>t.top=t.cup=0);sifirla();fazT=now+5500}
+   else{faz="oyun";seri++;Object.values(U).forEach(u=>{u.go=0;u.x=Math.random()*W;u.y=H*.9});end=now+300000;msg=tur+". TUR BAŞLADI!";const b=ertele;ertele=[];b.forEach(on)}}
+  g.drawImage(bg,0,0,W,H);
+  if(faz=="oyun")Object.values(U).forEach(u=>{if(!u.t||u.tk==seri||now-u.seen>240000)return;u.go=u.go||now;if(now-u.go>1000){u.tk=seri;add(u.t,5)}});
+  const s=Math.min(W*.2,H*.072),lead=lider();
+  const left=faz=="oyun"?Math.max(0,Math.ceil((end-now)/1000)):300;
+  text(tur+"/"+N+" TUR  ⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0"),W/2,H*.05,H*.035);
+  text(msg,W/2,H*.1,H*.022,"#ffe45c");
+  T.forEach((t,i)=>{let[x,y]=pos(i);if(B.some(b=>b.t==t&&now-b.z>550))x+=Math.sin(now/20)*5;const h=s/2,d=s*.22;
+   if(t==lead&&t.p){g.strokeStyle="#ffe45c";g.lineWidth=5;g.beginPath();g.ellipse(x,y+h,s*.9,s*.35,0,0,7);g.stroke()}
+   g.fillStyle="#0005";g.beginPath();g.ellipse(x+d,y+h,s*.7,s*.18,0,0,7);g.fill();
+   poly(t.b,[[x-h,y-h],[x-h+d,y-h-d],[x+h+d,y-h-d],[x+h,y-h]]);
+   poly(t.b,[[x+h,y-h],[x+h+d,y-h-d],[x+h+d,y+h-d],[x+h,y+h]]);
+   poly("#fff4",[[x-h,y-h],[x-h+d,y-h-d],[x+h+d,y-h-d],[x+h,y-h]]);
+   poly("#0006",[[x+h,y-h],[x+h+d,y-h-d],[x+h+d,y+h-d],[x+h,y+h]]);
+   g.fillStyle=t.a;g.fillRect(x-h,y-h,s,s);g.fillStyle=t.b;g.fillRect(x-h,y-h,s/3,s);g.fillRect(x+h-s/3,y-h,s/3,s);
+   if(now<t.ice){g.fillStyle="#9fe8ffcc";g.fillRect(x-h,y-h,s,s)}
+   if(t.logo){const m=s*.8/Math.max(t.logo.width,t.logo.height),lw=t.logo.width*m,lh=t.logo.height*m;g.drawImage(t.logo,x-lw/2,y-s*.1-lh/2,lw,lh);text(t.k,x,y+s*.48,s*.24)}else text(t.k,x,y+s*.12,s*.32);
+   if(t.cup)text("🏆"+t.cup,x,y+h-3,s*.22)});
+  Object.entries(U).filter(([,u])=>u.t&&faz=="oyun").sort((a,b)=>b[1].seen-a[1].seen).filter((v,i,a)=>a.slice(0,i).filter(w=>w[1].t==v[1].t).length<4).forEach(([n,u])=>{if(!u.t)return;if(now-u.seen>240000)return;
+   const[x,y]=pos(T.indexOf(u.t));let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%997;
+   u.x+=(x+(h%100/100-.5)*s*1.6-u.x)*.08;u.y+=(y+s*.75+(h%7)*3-u.y)*.08;
+   const r=s*(now<u.big?.28:.16),j=now<u.jump?Math.abs(Math.sin(now/120))*r*2:0;
+   const fx=u.x-r/2,fy=u.y-r-j;g.fillStyle=u.t.b;g.fillRect(fx-r*.3,fy,r*1.6,r*.5);g.fillRect(fx,fy,r,r*1.4);g.fillStyle=u.t.a;g.fillRect(fx+r/3,fy,r/3,r*1.4);g.strokeStyle="#000a";g.lineWidth=1;g.strokeRect(fx,fy,r,r*1.4);
+   g.fillStyle="#f1c27d";g.beginPath();g.arc(u.x,u.y-r*1.5-j,r*.6,0,7);g.fill();
+   text(n.slice(0,10),u.x,u.y-r*2.4-j,Math.max(9,r*.8))});
+  T.forEach((t,i)=>{const[x,y]=pos(i),v=(now<t.ice?"❄ ":"")+t.p+(now<t.x2?" ×2":""),yy=y-s/2-s*.22-3;
+   g.font="900 "+s*.32+"px system-ui";const w=g.measureText(v).width+10;g.fillStyle="#000c";g.fillRect(x-w/2,yy-s*.29,w,s*.38);text(v,x,yy,s*.32)});
+  ["Önce takımını yaz, sonra hediye at!","Hediyeler: +10 +50 +100 +150 +200","Katıl +5 | Takip +5 | 100 beğeni = GOL +50 | Büyük hediye"].forEach((l,i)=>text(l,W/2,H*(.84+.033*i),H*.019));
+  efekt(now,s);
+  if(faz=="say"){g.fillStyle="#000b";g.fillRect(0,0,W,H);const k=Math.ceil((fazT-now)/1000);
+   text(tur==N&&N>1?"FİNAL TURU":tur+". TUR BAŞLIYOR",W/2,H*.34,H*.04,"#ffe45c");text(k>3?"Hazır ol!":String(Math.max(1,k)),W/2,H*.52,k>3?H*.06:H*.16);text("Takımını yaz!",W/2,H*.66,H*.028)}
+  if(faz=="final"){g.fillStyle="#000d";g.fillRect(0,0,W,H);g.fillStyle="#ffd500";g.fillRect(W*.06-4,H*.13-4,W*.88+8,H*.7+8);g.fillStyle="#0b1240";g.fillRect(W*.06,H*.13,W*.88,H*.7);
+   text("🏁 TURNUVA SONUCU",W/2,H*.19,H*.033,"#ffe45c");
+   gecmis.forEach((k,i)=>text((i+1)+". Tur şampiyonu: "+k,W/2,H*(.245+.035*i),H*.022));
+   const l=sirala().slice(0,5);text(l.length?"SIRALAMA":"Puan alan takım yok",W/2,H*.45,H*.028,"#ffe45c");
+   l.forEach((t,i)=>{const y=H*(.51+.065*i);g.fillStyle=i?"#ffffff1a":"#ffd50055";g.fillRect(W*.1,y-H*.038,W*.8,H*.056);
+    text(["🥇","🥈","🥉","4.","5."][i]+" "+t.k+"  🏆"+t.cup+"  ort. "+Math.round(t.top/N),W/2,y,H*.025)})}
+  if(faz=="sampiyon"){const t=sampiyon.t,k=1-(fazT-now)/7000,b=Math.min(1,k*6);g.fillStyle="#000c";g.fillRect(0,0,W,H);
+   for(let i=0;i<90;i++){g.fillStyle=["#ffd500",t.a,t.b,"#fff"][i%4];g.fillRect((i*83.7)%W+Math.sin(now/200+i)*8,(i*47.3+now*(.08+i%5*.03))%H,7,11)}
+   g.save();g.translate(W/2,H*.47);g.scale(b,b);const w=W*.8,h=H*.5;g.fillStyle="#ffd500";g.fillRect(-w/2-5,-h/2-5,w+10,h+10);g.fillStyle="#0b1240";g.fillRect(-w/2,-h/2,w,h);
+   text("🏆 ŞAMPİYON 🏆",0,-h*.37,H*.035,"#ffe45c");const m=w*.42;
+   g.fillStyle=t.a;g.fillRect(-m/2,-h*.25,m,m);g.fillStyle=t.b;g.fillRect(-m/2,-h*.25,m/3,m);g.fillRect(m/6,-h*.25,m/3,m);
+   if(t.logo){const o=m*.85/Math.max(t.logo.width,t.logo.height);g.drawImage(t.logo,-t.logo.width*o/2,-h*.25+m/2-t.logo.height*o/2,t.logo.width*o,t.logo.height*o)}
+   text(t.k,0,h*.26,H*.055);text(sampiyon.p+" puan • "+t.cup+". kupa",0,h*.38,H*.026,"#ffe45c");g.restore()}
+  text("@ardabeyy16 Takım Savaşları • Takip et",W/2,H*.965,H*.02,"#ffd500");
+ }catch(e){}
+}
+let son=0;(function dongu(z){try{requestAnimationFrame(dongu);if(z-son>=32){son=z;frame()}}catch(e){}})(100);
 let olayAkisi=null;
 function yayinAkisiniBagla(){
- if(olayAkisi){try{olayAkisi.close()}catch(e){}}
- const girilen=(aktifKullanici||(aktifHesap?aktifHesap.ad:"")).trim().replace(/^@/,"");
- const hedef=demoModuAktif?"demo":girilen;
- if(!hedef){olayAkisi=null;return}
- olayAkisi=new EventSource("/olaylar?kanal="+encodeURIComponent(hedef));
- olayAkisi.onmessage=m=>{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)};
+ try{
+  if(olayAkisi){try{olayAkisi.close()}catch(e){}}
+  const girilen=(aktifKullanici||(aktifHesap?aktifHesap.ad:"")).trim().replace(/^@/,"");
+  const hedef=demoModuAktif?"demo":girilen;
+  if(!hedef){olayAkisi=null;return}
+  olayAkisi=new EventSource("/olaylar?kanal="+encodeURIComponent(hedef));
+  olayAkisi.onmessage=m=>{try{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)}catch(err){}};
+  olayAkisi.onerror=()=>{};
+ }catch(e){}
 }
 yayinAkisiniBagla();
+window.addEventListener("error",()=>true);
+window.addEventListener("unhandledrejection",e=>{try{e.preventDefault()}catch(err){}});
 </script></html>
