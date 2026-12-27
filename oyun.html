@@ -246,6 +246,11 @@ function sesButonlariniGuncelle(){
   try{takipSesAudio.pause()}catch(e){}
  }
 }
+function kanalAdiTemizle(ad){
+ if(!ad)return "";
+ const temiz=String(ad).trim().replace(/^@+/,"").trim();
+ return temiz;
+}
 ayarMuzikBtn.onclick=()=>{
  muzikAcik=!muzikAcik;
  localStorage.setItem("ts_muzik",muzikAcik?"1":"0");
@@ -296,7 +301,7 @@ function hesapVerileriniUygula(hesap,veri){
  localStorage.setItem("ts_aktif_hesap",JSON.stringify(aktifHesap));
  const turDegeri=veri&&[1,3,5].includes(+veri.tur)?+veri.tur:+profilOku().tur;
  if([1,3,5].includes(turDegeri)){N=turDegeri;localStorage.setItem("ts_tur",String(N))}
- const adDegeri=(veri&&veri.kullanici)||profilOku().kullanici||hesap.ad;
+ const adDegeri=kanalAdiTemizle((veri&&veri.kullanici)||profilOku().kullanici||(hesap&&hesap.ad)||"");
  aktifKullanici=adDegeri;
  localStorage.setItem("ts_user",aktifKullanici);
  profilYaz({tur:N,kullanici:aktifKullanici});
@@ -322,7 +327,11 @@ async function saglayiciIleGir(saglayici){
   location.href=hedefYol;
   return;
  }
- const girilen=(girisAdInput.value||authKullanici.value||"").trim().replace(/^@/,"")||(aktifKullanici||"ardabeyy16").replace(/^@/,"");
+ const girilen=kanalAdiTemizle(girisAdInput.value||authKullanici.value||aktifKullanici||"");
+ if(!girilen){
+  anaGirisDurum.textContent=`${saglayici} için kullanıcı adı girin.`;
+  return;
+ }
  hesapVerileriniUygula({saglayici,ad:girilen},{tur:N,kullanici:girilen});
  anaGirisDurum.textContent=`${saglayici} ile giriş yapıldı.`;
 }
@@ -341,7 +350,7 @@ sekmeKayit.onclick=()=>{
  anaGirisDurum.textContent="";
 };
 authGonder.onclick=async()=>{
- const ad=(authKullanici.value||"").trim().replace(/^@/,"");
+ const ad=kanalAdiTemizle(authKullanici.value);
  const sifre=authSifre.value||"";
  if(!ad){anaGirisDurum.textContent="Lütfen kullanıcı adı gir.";return}
  if(sifre.length<4){anaGirisDurum.textContent="Şifre en az 4 karakter olmalı.";return}
@@ -439,13 +448,19 @@ anaTurSec.onchange=()=>{
 document.getElementById("ana-baslat-btn").onclick=()=>{
  const yeniTur=+anaTurSec.value;
  if([1,3,5].includes(yeniTur)){N=yeniTur;localStorage.setItem("ts_tur",String(N))}
- const girilenAd=(authKullanici.value||"").trim()||(aktifHesap?aktifHesap.ad:"")||aktifKullanici;
- if(girilenAd){
+ const girilenAd=kanalAdiTemizle(authKullanici.value||(aktifHesap?aktifHesap.ad:"")||aktifKullanici);
+ if(girilenAd&&girilenAd.toLowerCase()!=="demo"){
   aktifKullanici=girilenAd;
-  demoModuAktif=girilenAd.toLowerCase()==="demo";
-  localStorage.setItem("ts_user",aktifKullanici);
- }else{
   demoModuAktif=false;
+  localStorage.setItem("ts_user",aktifKullanici);
+ }else if(girilenAd.toLowerCase()==="demo"){
+  aktifKullanici="demo";
+  demoModuAktif=true;
+  localStorage.setItem("ts_user","demo");
+ }else{
+  aktifKullanici="";
+  demoModuAktif=false;
+  localStorage.setItem("ts_user","");
  }
  profilYaz({tur:N,kullanici:aktifKullanici});
  if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
@@ -468,10 +483,20 @@ document.getElementById("ayar-kaydet").onclick=()=>{
   N=yeniTur;
   localStorage.setItem("ts_tur",String(N));
  }
- const yeniAd=(girisAdInput.value||"").trim();
- aktifKullanici=yeniAd;
- demoModuAktif=yeniAd.toLowerCase()==="demo";
- localStorage.setItem("ts_user",aktifKullanici);
+ const yeniAd=kanalAdiTemizle(girisAdInput.value);
+ if(yeniAd&&yeniAd.toLowerCase()!=="demo"){
+  aktifKullanici=yeniAd;
+  demoModuAktif=false;
+  localStorage.setItem("ts_user",aktifKullanici);
+ }else if(yeniAd.toLowerCase()==="demo"){
+  aktifKullanici="demo";
+  demoModuAktif=true;
+  localStorage.setItem("ts_user","demo");
+ }else{
+  aktifKullanici="";
+  demoModuAktif=false;
+  localStorage.setItem("ts_user","");
+ }
  profilYaz({tur:N,kullanici:aktifKullanici});
  if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
  ayarlarMenusu.classList.remove("aktif");
@@ -547,8 +572,54 @@ if(location.hostname&&location.protocol.startsWith("http")){
  }).catch(()=>{});
 }
 function on(e){
- const u=user(e.user);u.seen=Date.now();
- if(faz!="oyun"&&e.type!="chat"){if(ertele.length<200)ertele.push(e);return}
+ try{
+  if(!e||!e.type)return;
+  const hamKullanici=kanalAdiTemizle(e.user||e.name||"izleyici")||"izleyici";
+  const u=user(hamKullanici);u.seen=Date.now();
+  if(faz!="oyun"&&e.type!="chat"){if(ertele.length<200)ertele.push({...e,user:hamKullanici});return}
+  if(e.type=="puan"){if(u.t)add(u.t,Number(e.n)||0);return}
+  if(e.type=="chat"){
+   const w=norm(String(e.text||""));
+   const n=T.find(t=>norm(t.k)==w||t.al.split(" ").includes(w));
+   if(n){u.t=n;msg=(e.name||hamKullanici)+" → "+n.k+" (kayıtlı)";const b=u.bek||[];u.bek=[];b.forEach(on)}
+   return;
+  }
+  if(e.type=="follow"){
+   kart({...e,user:hamKullanici},"TAKİP ETTİ!");
+   takipSesiCal();
+   const kisiAnahtari=norm(hamKullanici)||"izleyici";
+   const mevcutAdet=takipPuanSayaclari[kisiAnahtari]||0;
+   if(mevcutAdet<5){
+    takipPuanSayaclari[kisiAnahtari]=mevcutAdet+1;
+    if(u.t)add(u.t,5);else(u.bek=u.bek||[]).push({type:"puan",user:hamKullanici,n:5});
+   }else{
+    msg=(e.name||hamKullanici)+": takip puan sınırı (5) doldu!";
+   }
+   return;
+  }
+  if(e.type=="gift"&&!u.t){(u.bek=u.bek||[]).push({...e,user:hamKullanici});msg=(e.name||hamKullanici)+": takımını yaz, hediyen bekliyor!";return}
+  const t=u.t;if(!t){if((u.bek=u.bek||[]).length<30)u.bek.push({...e,user:hamKullanici});return}u.jump=Date.now()+1500;
+  if(e.type=="like"){
+   const adet=Math.max(1,Number(e.count)||1);
+   add(t,adet);
+   const once=t.like||0;t.like=once+adet;
+   if(Math.floor(t.like/100)>Math.floor(once/100)){add(t,50);gol={t,z:Date.now()};msg=t.k+" 100 beğeni! +50"}
+  }
+  if(e.type=="share")add(t,20);
+  if(e.type=="gift"){
+   const v=Number(e.coins)||1,n=Math.max(1,Number(e.count)||1),puan=v>=99?200:v>=30?150:v>=10?100:v>=2?50:10;
+   let m="+"+puan*n;add(t,puan*n);
+   const rakiplerListesi=rakipler(t);
+   if(v>=1000){rakiplerListesi.forEach(r=>{cal(t,r,.1);r.ice=Date.now()+10000});m="FIRTINA! Herkes dondu"}
+   else if(v>=499&&rakiplerListesi[0]){const r=rakiplerListesi[0];m="HIRSIZ! "+r.k+" takımından "+cal(t,r,.2)+" puan"}
+   else if(v>=199&&rakiplerListesi[0]){const r=rakiplerListesi[0];m="BUZ! "+r.k+" 15 sn dondu"}
+   if(v>=30)u.big=Date.now()+20000;
+   if(v>=99)kart({...e,user:hamKullanici},t.k+": "+m);
+   if(B.length<20)B.push({x:u.x,y:u.y,t,z:Date.now(),r:v>=30?2:1});
+   msg=(e.name||hamKullanici)+" ("+t.k+") "+m;
+  }
+ }catch(err){}
+}
  if(e.type=="puan"){if(u.t)add(u.t,e.n);return}
  if(e.type=="chat"){const w=norm(e.text),n=T.find(t=>norm(t.k)==w||t.al.split(" ").includes(w));if(n){u.t=n;msg=(e.name||e.user)+" → "+n.k+" (kayıtlı)";const b=u.bek||[];u.bek=[];b.forEach(on)}return}
  if(e.type=="follow"){
@@ -656,8 +727,8 @@ let olayAkisi=null;
 function yayinAkisiniBagla(){
  try{
   if(olayAkisi){try{olayAkisi.close()}catch(e){}}
-  const girilen=(aktifKullanici||(aktifHesap?aktifHesap.ad:"")).trim().replace(/^@/,"");
-  const hedef=demoModuAktif?"demo":girilen;
+  const girilen=kanalAdiTemizle(aktifKullanici||(aktifHesap?aktifHesap.ad:""));
+  const hedef=demoModuAktif?"demo":(girilen&&girilen.toLowerCase()!=="demo"?girilen:"");
   if(!hedef){olayAkisi=null;return}
   olayAkisi=new EventSource("/olaylar?kanal="+encodeURIComponent(hedef));
   olayAkisi.onmessage=m=>{try{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)}catch(err){}};
