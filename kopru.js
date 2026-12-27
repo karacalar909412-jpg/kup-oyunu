@@ -68,7 +68,9 @@ f.onsubmit=async e=>{e.preventDefault();const ad=u.value.trim().replace(/^@/,"")
  m.textContent="Kontrol ediliyor...";const git=()=>location.search="?user="+ad;
  try{const j=await(await fetch("/kontrol?user="+ad)).json();
   if(j.yayinda===true)return git();
-  m.textContent="Bu kullanıcı şu anda canlı yayında değil.";
+  if(j.yayinda===false)return m.textContent="Bu kullanıcı şu anda canlı yayında değil.";
+  m.textContent="Kontrol edilemedi. Yayındaysan yine de başlatabilirsin.";
+  const b=document.createElement("button");b.type="button";b.textContent="Yine de başlat";b.onclick=git;m.append(b);
  }catch(x){m.textContent="Sunucuya ulaşılamadı, tekrar dene."}};
 </script><small>Bu site @ardabeyy16 tarafından yapıldı 💚🤍</small></main></body></html>`;
 
