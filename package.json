@@ -2,10 +2,6 @@
   "name": "kup-oyunu",
   "version": "1.0.0",
   "main": "kopru.js",
-  "scripts": {
-    "start": "node kopru.js"
-  },
-  "dependencies": {
-    "tiktok-live-connector": "^2.0.0"
-  }
+  "scripts": { "start": "node kopru.js" },
+  "dependencies": { "tiktok-live-connector": "latest" }
 }
