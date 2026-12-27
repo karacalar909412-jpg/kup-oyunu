@@ -1,7 +1,51 @@
 <!doctype html><html lang="tr"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bayraklı Küp Kapışması</title>
-<style>body{margin:0;background:#070d2a;overflow:hidden}canvas{display:block;margin:auto}</style>
+<title>Takım Savaşları</title>
+<style>
+  body{margin:0;background:#070d2a;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
+  canvas{display:block;margin:auto}
+  #durdur-btn{position:fixed;top:6px;left:6px;z-index:20;height:22px;padding:0 7px;gap:4px;background:rgba(10,138,58,.92);color:#fff;border:1px solid rgba(255,255,255,.85);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;line-height:1;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  #durdur-btn:active{transform:scale(.95)}
+  #durdur-btn svg{width:9px;height:9px;fill:currentColor;display:block;flex-shrink:0}
+  .menu-katman{position:fixed;inset:0;z-index:30;background:rgba(5,10,36,.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
+  .menu-katman.aktif{display:flex}
+  .menu-kutu{background:linear-gradient(180deg,#111c52 0%,#0b1240 100%);border:2px solid #ffd500;border-radius:20px;padding:20px 18px;width:100%;max-width:270px;display:flex;flex-direction:column;gap:9px;text-align:center;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+  .menu-baslik{font-size:18px;font-weight:900;color:#ffd500;margin-bottom:4px;letter-spacing:.3px}
+  .menu-btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,213,0,.28);border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .1s}
+  .menu-btn:active{transform:scale(.97)}
+  .menu-btn.ana{background:#ffd500;color:#0b1240;border:none;box-shadow:0 3px 10px rgba(255,213,0,.25)}
+  .menu-imza{margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,213,0,.2);display:flex;flex-direction:column;align-items:center;gap:6px}
+  .menu-kullanici{font-size:12px;font-weight:800;color:#ffe45c;letter-spacing:.2px}
+  .menu-takip-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#fe2c55;color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px;font-size:11.5px;font-weight:800;box-shadow:0 2px 8px rgba(254,44,85,.35);transition:transform .1s}
+  .menu-takip-btn:active{transform:scale(.96)}
+  .menu-oyun-adi{font-size:10px;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.2px;margin-top:2px;text-align:center}
+  .ayar-satir{display:flex;align-items:center;justify-content:space-between;background:rgba(5,10,36,.55);border:1px solid rgba(255,213,0,.2);border-radius:12px;padding:10px 13px;font-size:13px;font-weight:700}
+</style>
+<button id="durdur-btn" type="button" aria-label="Duraklat"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Duraklat</span></button>
+<div id="durdur-menusu" class="menu-katman">
+  <div class="menu-kutu">
+    <div class="menu-baslik">Oyun Durduruldu</div>
+    <button id="menu-devam" class="menu-btn ana" type="button">Devam et</button>
+    <button id="menu-yeniden" class="menu-btn" type="button">Yeniden başlat</button>
+    <button id="menu-anamenu" class="menu-btn" type="button">Ana menü</button>
+    <button id="menu-ayarlar" class="menu-btn" type="button">Ayarlar</button>
+    <div class="menu-imza">
+      <div class="menu-kullanici">@ardabeyy16</div>
+      <a class="menu-takip-btn" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener noreferrer">+ Takip et</a>
+      <div class="menu-oyun-adi">@ardabeyy16 Takım Savaşları</div>
+    </div>
+  </div>
+</div>
+<div id="ayarlar-menusu" class="menu-katman">
+  <div class="menu-kutu">
+    <div class="menu-baslik">Ayarlar</div>
+    <div class="ayar-satir">
+      <span>Oyun Durumu</span>
+      <span id="ayar-tur-bilgi" style="color:#ffe45c">1/3</span>
+    </div>
+    <button id="ayar-geri" class="menu-btn ana" type="button">Geri</button>
+  </div>
+</div>
 <canvas></canvas>
 <script>
 const T=[["FB","#ffd500","#06205c","fener fenerbahce"],["GS","#fdb912","#a90432","cimbom galatasaray"],["BJK","#fff","#111","besiktas"],["TS","#7a1530","#55b5e5","trabzon trabzonspor"],["AS","#0a8a3a","#d71920","amed amedspor"],["BS","#fff","#078a3c","bursa bursaspor"],["SAM","#fff","#d71920","samsun samsunspor"],["ANK","#ffd200","#14245c","ankara ankaragucu"],["KAY","#ffd500","#d71920","kayseri kayserispor"],["SİV","#fff","#d71920","sivas sivasspor"],["İBFK","#f26522","#0b2a55","basaksehir ibfk"],["GÖZ","#ffd500","#d71920","goztepe goz"],["KON","#fff","#008a45","konya konyaspor"]]
@@ -10,6 +54,7 @@ T.forEach(t=>{const i=new Image();i.onload=()=>t.logo=i;i.src="/logo/"+t.k.repla
 const norm=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ç/g,"c").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").trim();
 const c=document.querySelector("canvas"),g=c.getContext("2d");
 let W,H,U={},msg="Takımının adını yaz!",end=Date.now()+300000;
+let durdu=false,durmaAni=0;
 const bg=document.createElement("canvas");
 function size(){W=Math.min(innerWidth,innerHeight*9/16);H=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);
  for(const k of[c,bg]){k.width=W*d;k.height=H*d;k.getContext("2d").setTransform(d,0,0,d,0,0)}
@@ -38,7 +83,42 @@ let faz="say",fazT=Date.now()+3500,tur=1,sampiyon=null,ertele=[],gecmis=[],seri=
 const N=[1,3,5].includes(+new URLSearchParams(location.search).get("tur"))?+new URLSearchParams(location.search).get("tur"):3;
 const sirala=()=>T.filter(t=>t.top).sort((a,b)=>b.cup-a.cup||b.top-a.top);
 function sifirla(){T.forEach(t=>t.p=t.x2=t.ice=t.like=0);B=[];gol=null}
+
+const durdurBtn=document.getElementById("durdur-btn");
+const durdurMenusu=document.getElementById("durdur-menusu");
+const ayarlarMenusu=document.getElementById("ayarlar-menusu");
+const ayarTurBilgi=document.getElementById("ayar-tur-bilgi");
+const iconPause='<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Duraklat</span>';
+const iconPlay='<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg><span>Devam et</span>';
+function oyunuDurdur(){
+ if(durdu)return;durdu=true;durmaAni=Date.now();
+ durdurBtn.innerHTML=iconPlay;
+ ayarTurBilgi.textContent=tur+"/"+N+" Tur";
+ durdurMenusu.classList.add("aktif");ayarlarMenusu.classList.remove("aktif");
+}
+function oyunuDevam(){
+ if(!durdu)return;const fark=Date.now()-durmaAni;durdu=false;
+ end+=fark;fazT+=fark;
+ T.forEach(t=>{if(t.ice)t.ice+=fark;if(t.x2)t.x2+=fark});
+ durdurBtn.innerHTML=iconPause;
+ durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.remove("aktif");
+}
+function oyunuYeniden(){
+ durdu=false;tur=1;gecmis=[];ertele=[];Q=[];K=null;
+ T.forEach(t=>t.top=t.cup=0);sifirla();
+ faz="say";fazT=Date.now()+3500;end=Date.now()+300000;msg="Takımının adını yaz!";
+ durdurBtn.innerHTML=iconPause;
+ durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.remove("aktif");
+}
+durdurBtn.onclick=()=>durdu?oyunuDevam():oyunuDurdur();
+document.getElementById("menu-devam").onclick=oyunuDevam;
+document.getElementById("menu-yeniden").onclick=oyunuYeniden;
+document.getElementById("menu-anamenu").onclick=()=>{if(location.hostname&&location.protocol.startsWith("http"))location.href="/";else{msg="Ana menü sadece yayındaki sitede açılır";oyunuYeniden()}};
+document.getElementById("menu-ayarlar").onclick=()=>{durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.add("aktif")};
+document.getElementById("ayar-geri").onclick=()=>{ayarlarMenusu.classList.remove("aktif");durdurMenusu.classList.add("aktif")};
+
 function on(e){
+ if(durdu)return;
  const u=user(e.user);u.seen=Date.now();
  if(faz!="oyun"&&e.type!="chat"){if(ertele.length<200)ertele.push(e);return}
  if(e.type=="puan"){if(u.t)add(u.t,e.n);return}
@@ -77,6 +157,7 @@ function efekt(now,s){
 function text(s,x,y,f,col="#fff"){g.font="900 "+f+"px system-ui";g.textAlign="center";g.lineJoin="round";g.lineWidth=f/5;g.strokeStyle="#000";g.strokeText(s,x,y,W*.96);g.fillStyle=col;g.fillText(s,x,y,W*.96)}
 function poly(col,p){g.fillStyle=col;g.beginPath();p.forEach(q=>g.lineTo(...q));g.fill()}
 function frame(){
+ if(durdu)return;
  const now=Date.now();
  if(faz=="oyun"&&now>end){const w=lider();sampiyon=w.p?{t:w,p:w.p}:null;if(sampiyon)w.cup++;
   T.forEach(t=>t.top=(t.top||0)+t.p);gecmis.push(sampiyon?w.k:"-");faz=sampiyon?"sampiyon":"ara";fazT=now+(sampiyon?7000:0)}
@@ -85,7 +166,6 @@ function frame(){
   else if(faz=="final"){faz="say";tur=1;gecmis=[];T.forEach(t=>t.top=t.cup=0);sifirla();fazT=now+5500}
   else{faz="oyun";seri++;Object.values(U).forEach(u=>{u.go=0;u.x=Math.random()*W;u.y=H*.9});end=now+300000;msg=tur+". TUR BAŞLADI!";const b=ertele;ertele=[];b.forEach(on)}}
  g.drawImage(bg,0,0,W,H);
- // takıma katılan her oyuncu küpe varınca tur başına bir kez +5
  if(faz=="oyun")Object.values(U).forEach(u=>{if(!u.t||u.tk==seri||now-u.seen>240000)return;u.go=u.go||now;if(now-u.go>1000){u.tk=seri;add(u.t,5)}});
  const s=Math.min(W*.2,H*.072),lead=lider();
  const left=faz=="oyun"?Math.max(0,Math.ceil((end-now)/1000)):300;
