@@ -70,7 +70,7 @@ f.onsubmit=async e=>{e.preventDefault();const ad=u.value.trim().replace(/^@/,"")
   if(j.yayinda===true)return git();
   m.textContent="Bu kullanıcı şu anda canlı yayında değil.";
  }catch(x){m.textContent="Sunucuya ulaşılamadı, tekrar dene."}};
-</script><small>Bu site @ardabeyy16 tarafından yapıldı 💛</small></main></body></html>`;
+</script><small>Bu site @ardabeyy16 tarafından yapıldı 💚🤍</small></main></body></html>`;
 
 process.on("uncaughtException", e => console.log("Hata:", e.message));
 process.on("unhandledRejection", e => console.log("Hata:", e?.message || e));
