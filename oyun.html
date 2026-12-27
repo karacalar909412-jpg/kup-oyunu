@@ -391,7 +391,6 @@
   <canvas></canvas>
 
   <script>
-    // Takım listesi ve başlangıç puan/efekt durumları
     const T = [
       ["FB", "#ffd500", "#06205c", "fener fenerbahce"],
       ["GS", "#fdb912", "#a90432", "cimbom galatasaray"],
@@ -420,10 +419,10 @@
       .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o")
       .trim();
 
-    // Girilen kullanıcı adını güvenli kanal anahtarına dönüştürür (hiçbir şekilde varsayılan başka kanala yönlendirmez)
     function kanalAnahtariTemizle(ad) {
       if (!ad) return "";
-      return norm(String(ad).replace(/^@+/, "")).replace(/[^a-z0-9._-]/g, "");
+      const temiz = norm(String(ad).replace(/^@+/, "")).replace(/[^a-z0-9._-]/g, "");
+      return temiz === "demo" ? "" : temiz;
     }
 
     const c = document.querySelector("canvas");
@@ -553,10 +552,10 @@
 
     const savedTur = +profilOku().tur || +localStorage.getItem("ts_tur");
     let N = [1, 3, 5].includes(+params.get("tur")) ? +params.get("tur") : ([1, 3, 5].includes(savedTur) ? savedTur : 1);
-    let aktifKullanici = kanalAnahtariTemizle(
-      params.get("user") || params.get("ad") || params.get("kullanici") || profilOku().kullanici || localStorage.getItem("ts_user") || ""
-    );
-    let demoModuAktif = params.get("demo") === "1" || aktifKullanici === "demo";
+    const hamParamAd = params.get("user") || params.get("ad") || params.get("kullanici") || "";
+    const hamDepoAd = profilOku().kullanici || localStorage.getItem("ts_user") || "";
+    let aktifKullanici = kanalAnahtariTemizle(hamParamAd || hamDepoAd || "");
+    let demoModuAktif = params.get("demo") === "1" || String(hamParamAd).toLowerCase() === "demo";
     let authModu = "giris";
     let oturumToken = localStorage.getItem("ts_oturum_token") || "";
 
@@ -619,7 +618,8 @@
 
     function anaEkranSenkronize() {
       anaTurSec.value = String(N);
-      authKullanici.value = aktifKullanici || (aktifHesap ? kanalAnahtariTemizle(aktifHesap.ad) : "");
+      const gorunenAd = aktifHesap ? aktifHesap.ad : aktifKullanici;
+      authKullanici.value = gorunenAd || "";
       if (aktifHesap) {
         anaHesapOzet.style.display = "flex";
         anaHesapMetin.textContent = `${aktifHesap.saglayici}: ${aktifHesap.ad}`;
@@ -636,7 +636,7 @@
       if (typeof p.sesEfekti === "boolean") { sesEfektiAcik = p.sesEfekti; localStorage.setItem("ts_ses_efekti", sesEfektiAcik ? "1" : "0"); }
       ayarTurSec.value = String(N);
       ayarTurBilgi.textContent = tur + "/" + N + " Tur";
-      girisAdInput.value = aktifKullanici || kanalAnahtariTemizle(p.kullanici) || (aktifHesap ? kanalAnahtariTemizle(aktifHesap.ad) : "");
+      girisAdInput.value = aktifKullanici || (aktifHesap ? aktifHesap.ad : "") || kanalAnahtariTemizle(p.kullanici);
       if (aktifHesap) {
         hesapKutusu.style.display = "flex";
         hesapBilgi.textContent = `${aktifHesap.saglayici}: ${aktifHesap.ad}`;
@@ -650,7 +650,8 @@
     }
 
     function hesapVerileriniUygula(hesap, veri) {
-      aktifHesap = hesap;
+      const temizHesapAd = kanalAnahtariTemizle(hesap && hesap.ad) || String((hesap && hesap.ad) || "").trim();
+      aktifHesap = hesap ? { ...hesap, ad: temizHesapAd || hesap.ad } : null;
       demoModuAktif = false;
       localStorage.setItem("ts_aktif_hesap", JSON.stringify(aktifHesap));
       const turDegeri = veri && [1, 3, 5].includes(+veri.tur) ? +veri.tur : +profilOku().tur;
@@ -658,9 +659,9 @@
         N = turDegeri;
         localStorage.setItem("ts_tur", String(N));
       }
-      const adDegeri = kanalAnahtariTemizle((veri && veri.kullanici) || profilOku().kullanici || (hesap && hesap.ad) || "");
+      const adDegeri = kanalAnahtariTemizle((veri && veri.kullanici) || temizHesapAd || "");
       aktifKullanici = adDegeri;
-      localStorage.setItem("ts_user", aktifKullanici);
+      if (aktifKullanici) localStorage.setItem("ts_user", aktifKullanici);
       profilYaz({ tur: N, kullanici: aktifKullanici });
       ayarlariYenile();
       yayinAkisiniBagla();
@@ -688,12 +689,9 @@
         location.href = hedefYol + ek;
         return;
       }
-      if (!girilen) {
-        anaGirisDurum.textContent = `${saglayici} için kullanıcı adı girin.`;
-        return;
-      }
-      hesapVerileriniUygula({ saglayici, ad: girilen }, { tur: N, kullanici: girilen });
-      anaGirisDurum.textContent = `${saglayici} ile giriş yapıldı (${girilen}).`;
+      const adSecimi = girilen || `${saglayici.toLocaleLowerCase("tr")}_kullanici`;
+      hesapVerileriniUygula({ saglayici, ad: adSecimi }, { tur: N, kullanici: adSecimi });
+      anaGirisDurum.textContent = `${saglayici} ile giriş yapıldı (${adSecimi}).`;
     }
 
     sekmeGiris.onclick = () => {
@@ -753,8 +751,8 @@
 
     document.getElementById("hizli-demo").onclick = () => {
       demoModuAktif = true;
-      aktifKullanici = "demo";
-      localStorage.setItem("ts_user", "demo");
+      aktifKullanici = "";
+      localStorage.removeItem("ts_user");
       const yeniTur = +anaTurSec.value;
       if ([1, 3, 5].includes(yeniTur)) { N = yeniTur; localStorage.setItem("ts_tur", String(N)); }
       anaGirisDurum.textContent = "Demo modu seçildi.";
@@ -816,25 +814,19 @@
       }
     };
 
-    // Başlat butonuna basıldığında girilen kullanıcı adı doğrudan kanal olarak bağlanır
     document.getElementById("ana-baslat-btn").onclick = () => {
       const yeniTur = +anaTurSec.value;
       if ([1, 3, 5].includes(yeniTur)) {
         N = yeniTur;
         localStorage.setItem("ts_tur", String(N));
       }
-      const hamGirilen = kanalAnahtariTemizle(authKullanici.value || "");
-      if (hamGirilen === "demo") {
-        aktifKullanici = "demo";
-        demoModuAktif = true;
-        localStorage.setItem("ts_user", "demo");
-      } else if (hamGirilen) {
+      const hamGirilen = kanalAnahtariTemizle(authKullanici.value || (aktifHesap ? aktifHesap.ad : "") || "");
+      if (hamGirilen) {
         aktifKullanici = hamGirilen;
         demoModuAktif = false;
         localStorage.setItem("ts_user", aktifKullanici);
       } else {
         aktifKullanici = "";
-        demoModuAktif = false;
         localStorage.removeItem("ts_user");
       }
       profilYaz({ tur: N, kullanici: aktifKullanici });
@@ -861,17 +853,12 @@
         localStorage.setItem("ts_tur", String(N));
       }
       const yeniAd = kanalAnahtariTemizle(girisAdInput.value);
-      if (yeniAd === "demo") {
-        aktifKullanici = "demo";
-        demoModuAktif = true;
-        localStorage.setItem("ts_user", "demo");
-      } else if (yeniAd) {
+      if (yeniAd) {
         aktifKullanici = yeniAd;
         demoModuAktif = false;
         localStorage.setItem("ts_user", aktifKullanici);
       } else {
         aktifKullanici = "";
-        demoModuAktif = false;
         localStorage.removeItem("ts_user");
       }
       profilYaz({ tur: N, kullanici: aktifKullanici });
@@ -963,8 +950,8 @@
         .then(r => r.json())
         .then(d => {
           if (d && d.ok && d.hesap) {
-            const temizAd = kanalAnahtariTemizle(d.hesap.ad);
-            hesapVerileriniUygula({ ...d.hesap, ad: temizAd || d.hesap.ad }, { ...d.profil, kullanici: aktifKullanici || temizAd });
+            const temizAd = kanalAnahtariTemizle(d.hesap.ad) || String(d.hesap.ad || "").trim();
+            hesapVerileriniUygula({ ...d.hesap, ad: temizAd }, { ...d.profil, kullanici: temizAd });
             if (params.get("auth") === "ok" && history.replaceState) {
               history.replaceState(null, "", "/");
             }
@@ -1306,8 +1293,8 @@
     function yayinAkisiniBagla() {
       try {
         if (olayAkisi) { try { olayAkisi.close(); } catch (e) {} olayAkisi = null; }
-        const girilen = kanalAnahtariTemizle(aktifKullanici || "");
-        const hedef = demoModuAktif ? "demo" : (girilen && girilen !== "demo" ? girilen : "");
+        const girilen = kanalAnahtariTemizle(aktifKullanici || (aktifHesap ? aktifHesap.ad : "") || "");
+        const hedef = demoModuAktif ? "demo" : (girilen || "");
         if (!hedef) return;
         olayAkisi = new EventSource("/olaylar?kanal=" + encodeURIComponent(hedef));
         olayAkisi.onmessage = m => {

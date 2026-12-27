@@ -1,9 +1,7 @@
-// Kullanım: node kopru.js kullaniciadi   |   node kopru.js demo
 const http = require("http");
 const fs = require("fs");
 const crypto = require("crypto");
 
-const VARSAYILAN_AD = String(process.env.TIKTOK_USER || process.argv[2] || "").trim().replace(/^@+/, "");
 const PORT = Number(process.env.PORT) || 8080;
 const HESAP_DOSYASI = __dirname + "/hesaplar.json";
 
@@ -155,17 +153,20 @@ const jsonGet = (urlStr, basliklar = {}) => new Promise((resolve, reject) => {
   } catch (e) { reject(e); }
 });
 
-const kanalNormalize = k => String(k || "")
-  .toLocaleLowerCase("tr")
-  .replace(/ı/g, "i").replace(/ç/g, "c").replace(/ş/g, "s")
-  .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o")
-  .replace(/^@+/, "")
-  .replace(/[^a-z0-9._-]/g, "");
+const kanalNormalize = k => {
+  const temiz = String(k || "")
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i").replace(/ç/g, "c").replace(/ş/g, "s")
+    .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o")
+    .replace(/^@+/, "")
+    .replace(/[^a-z0-9._-]/g, "");
+  return temiz === "demo" ? "" : temiz;
+};
 
 const oauthDurumlar = new Map();
 
 const sosyalOturumAc = (res, saglayici, hamAd, istenenKanal = "") => {
-  const kanalAdi = kanalNormalize(istenenKanal) || kanalNormalize(hamAd) || `${saglayici.toLowerCase()}_${crypto.randomBytes(3).toString("hex")}`;
+  const kanalAdi = kanalNormalize(istenenKanal) || kanalNormalize(hamAd) || `${saglayici.toLocaleLowerCase("tr")}_${crypto.randomBytes(3).toString("hex")}`;
   const anahtar = `${saglayici.toLocaleLowerCase("tr")}_${kanalAdi}`;
   if (!hesapVeritabani.kullanicilar[anahtar]) {
     hesapVeritabani.kullanicilar[anahtar] = { ad: kanalAdi, saglayici, profil: { tur: 1, kullanici: kanalAdi } };
@@ -201,9 +202,9 @@ const aktifYayinlar = new Map();
 const { TikTokLiveConnection, WebcastEvent: E } = require("tiktok-live-connector");
 
 function yayinBaglantisiSagla(hamKullanici) {
+  if (String(hamKullanici || "").trim().toLowerCase() === "demo") return "demo";
   const anahtar = kanalNormalize(hamKullanici);
   if (!anahtar) return "";
-  if (anahtar === "demo") return "demo";
   if (aktifYayinlar.has(anahtar)) {
     const kayit = aktifYayinlar.get(anahtar);
     kayit.sonKullanim = Date.now();
@@ -469,7 +470,7 @@ http.createServer(async (req, res) => {
   if (req.method === "POST" && yol === "/api/sosyal-giris") {
     const g = await govdeOku(req);
     const saglayici = ["Google", "TikTok", "Facebook"].includes(g.saglayici) ? g.saglayici : "Hesap";
-    const hamAd = kanalNormalize(g.kullaniciAdi) || `${saglayici.toLowerCase()}_${crypto.randomBytes(3).toString("hex")}`;
+    const hamAd = kanalNormalize(g.kullaniciAdi) || `${saglayici.toLocaleLowerCase("tr")}_${crypto.randomBytes(3).toString("hex")}`;
     const anahtar = `${saglayici.toLocaleLowerCase("tr")}_${hamAd}`;
     if (!hesapVeritabani.kullanicilar[anahtar]) {
       hesapVeritabani.kullanicilar[anahtar] = { ad: hamAd, saglayici, profil: { tur: 1, kullanici: hamAd } };
@@ -512,10 +513,11 @@ http.createServer(async (req, res) => {
     return jsonYanit(res, 200, { ok: true });
   }
 
-  // Yalnızca istenen kanala ("demo" veya kullanıcının kendi kanal adına) bağlanır
   if (req.url.startsWith("/olaylar")) {
-    const istenenKanal = kanalNormalize(tamUrl.searchParams.get("kanal") || tamUrl.searchParams.get("user") || "");
-    const aktifKanal = yayinBaglantisiSagla(istenenKanal);
+    const hamKanalParam = String(tamUrl.searchParams.get("kanal") || tamUrl.searchParams.get("user") || "").trim();
+    const aktifKanal = hamKanalParam.toLowerCase() === "demo"
+      ? yayinBaglantisiSagla("demo")
+      : yayinBaglantisiSagla(kanalNormalize(hamKanalParam));
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
@@ -556,7 +558,7 @@ http.createServer(async (req, res) => {
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
   res.end(fs.readFileSync(__dirname + "/oyun.html"));
 }).listen(PORT, "0.0.0.0", () => {
-  console.log("Oyun çalışıyor, Port:", PORT, "| Varsayılan:", VARSAYILAN_AD || "yok (kullanıcı adına göre)");
+  console.log("Oyun çalışıyor, Port:", PORT);
 });
 
 setInterval(() => gonder({ type: "nabiz" }), 3000);
