@@ -60,12 +60,13 @@ input,button{width:100%;font-size:18px;padding:14px;border:0;border-radius:14px;
 button{background:linear-gradient(#ffe45c,#ffb800);color:#1a1200;font-weight:800}a{color:#ffd500}.takip{display:inline-block;background:#fe2c55;color:#fff;text-decoration:none;font-weight:800;padding:10px 26px;border-radius:30px;margin:6px 0}small{display:block;margin-top:14px;opacity:.75}
 </style></head><body><main><div class="top">⚽🏆</div>
 <h1>@ardabeyy16<br>Takım Savaşları</h1><a class="takip" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener">➕ Takip et</a><p>TikTok kullanıcı adını yaz (@ olmadan)</p>
-<form id="f"><input id="u" placeholder="kullaniciadi" required autocapitalize="off" autocorrect="off">
-<button>Başlat</button></form><p id="m" style="color:#ffd500"></p><p><a style="color:#ffd500" href="?user=demo">Demo</a></p>
+<form id="f"><select id="n" style="width:100%;font-size:18px;padding:14px;border-radius:14px;margin-top:10px;text-align:center"><option value="1">1 Tur</option><option value="3" selected>3 Tur</option><option value="5">5 Tur</option></select>
+<input id="u" placeholder="kullaniciadi" required autocapitalize="off" autocorrect="off">
+<button>Başlat</button></form><p id="m" style="color:#ffd500"></p><p><a style="color:#ffd500" href="?user=demo" onclick="this.href='?user=demo&tur='+n.value">Demo</a></p>
 <script>
 f.onsubmit=async e=>{e.preventDefault();const ad=u.value.trim().replace(/^@/,"").toLowerCase();
  if(!/^[a-z0-9._]{2,24}$/.test(ad)){m.textContent="Kullanıcı adını kontrol et (görünen isim değil).";return}
- m.textContent="Kontrol ediliyor...";const git=()=>location.search="?user="+ad;
+ m.textContent="Kontrol ediliyor...";const git=()=>location.search="?user="+ad+"&tur="+n.value;
  try{const j=await(await fetch("/kontrol?user="+ad)).json();
   if(j.yayinda===true)return git();
   if(j.yayinda===false)return m.textContent="Bu kullanıcı şu anda canlı yayında değil.";
