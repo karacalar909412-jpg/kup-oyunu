@@ -248,7 +248,7 @@ function sesButonlariniGuncelle(){
 }
 function kanalAdiTemizle(ad){
  if(!ad)return "";
- const temiz=String(ad).trim().replace(/^@+/,"").trim();
+ const temiz=String(ad).trim().replace(/^@+/,"").replace(/\s+/g,"").trim();
  return temiz;
 }
 ayarMuzikBtn.onclick=()=>{
@@ -728,7 +728,7 @@ function yayinAkisiniBagla(){
  try{
   if(olayAkisi){try{olayAkisi.close()}catch(e){}}
   const girilen=kanalAdiTemizle(aktifKullanici||(aktifHesap?aktifHesap.ad:""));
-  const hedef=demoModuAktif?"demo":(girilen&&girilen.toLowerCase()!=="demo"?girilen:"");
+  const hedef=demoModuAktif?"demo":(girilen&&girilen.toLowerCase()!=="demo"?girilen.toLowerCase():"");
   if(!hedef){olayAkisi=null;return}
   olayAkisi=new EventSource("/olaylar?kanal="+encodeURIComponent(hedef));
   olayAkisi.onmessage=m=>{try{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)}catch(err){}};
