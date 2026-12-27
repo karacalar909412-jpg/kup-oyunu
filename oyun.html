@@ -80,7 +80,12 @@ function kart(e,alt){if(Q.length>8)return;const k={ad:(e.name||e.user)+(e.name&&
 const rakipler=t=>T.filter(x=>x!=t).sort((x,y)=>y.p-x.p);
 function cal(t,r,o){const s=Math.floor(r.p*o);r.p-=s;t.p+=s;return s}
 let faz="say",fazT=Date.now()+3500,tur=1,sampiyon=null,ertele=[],gecmis=[],seri=0;
-const N=[1,3,5].includes(+new URLSearchParams(location.search).get("tur"))?+new URLSearchParams(location.search).get("tur"):3;
+const params=new URLSearchParams(location.search);
+const savedTur=+localStorage.getItem("ts_tur");
+const N=[1,3,5].includes(+params.get("tur"))?+params.get("tur"):([1,3,5].includes(savedTur)?savedTur:1);
+const aktifKullanici=params.get("user")||params.get("ad")||params.get("kullanici")||localStorage.getItem("ts_user")||"";
+if(params.get("tur")&&[1,3,5].includes(+params.get("tur")))localStorage.setItem("ts_tur",params.get("tur"));
+if(params.get("user")||params.get("ad")||params.get("kullanici"))localStorage.setItem("ts_user",aktifKullanici);
 const sirala=()=>T.filter(t=>t.top).sort((a,b)=>b.cup-a.cup||b.top-a.top);
 function sifirla(){T.forEach(t=>t.p=t.x2=t.ice=t.like=0);B=[];gol=null}
 
@@ -106,14 +111,22 @@ function oyunuDevam(){
 function oyunuYeniden(){
  durdu=false;tur=1;gecmis=[];ertele=[];Q=[];K=null;
  T.forEach(t=>t.top=t.cup=0);sifirla();
- faz="say";fazT=Date.now()+3500;end=Date.now()+300000;msg="Takımının adını yaz!";
+ faz="say";fazT=Date.now()+3500;msg="Takımının adını yaz!";
  durdurBtn.innerHTML=iconPause;
  durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.remove("aktif");
 }
 durdurBtn.onclick=()=>durdu?oyunuDevam():oyunuDurdur();
 document.getElementById("menu-devam").onclick=oyunuDevam;
 document.getElementById("menu-yeniden").onclick=oyunuYeniden;
-document.getElementById("menu-anamenu").onclick=()=>{if(location.hostname&&location.protocol.startsWith("http"))location.href="/";else{msg="Ana menü sadece yayındaki sitede açılır";oyunuYeniden()}};
+document.getElementById("menu-anamenu").onclick=()=>{
+ localStorage.setItem("ts_tur",String(N));
+ if(aktifKullanici)localStorage.setItem("ts_user",aktifKullanici);
+ if(location.hostname&&location.protocol.startsWith("http")){
+  const q=new URLSearchParams();q.set("tur",String(N));
+  if(aktifKullanici)q.set("user",aktifKullanici);
+  location.href="/?"+q.toString();
+ }else{msg="Ana menü sadece yayındaki sitede açılır";oyunuYeniden()}
+};
 document.getElementById("menu-ayarlar").onclick=()=>{durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.add("aktif")};
 document.getElementById("ayar-geri").onclick=()=>{ayarlarMenusu.classList.remove("aktif");durdurMenusu.classList.add("aktif")};
 
