@@ -620,36 +620,6 @@ function on(e){
   }
  }catch(err){}
 }
- if(e.type=="puan"){if(u.t)add(u.t,e.n);return}
- if(e.type=="chat"){const w=norm(e.text),n=T.find(t=>norm(t.k)==w||t.al.split(" ").includes(w));if(n){u.t=n;msg=(e.name||e.user)+" → "+n.k+" (kayıtlı)";const b=u.bek||[];u.bek=[];b.forEach(on)}return}
- if(e.type=="follow"){
-  kart(e,"TAKİP ETTİ!");
-  takipSesiCal();
-  const kisiAnahtari=norm(e.user||e.name||"izleyici")||"izleyici";
-  const mevcutAdet=takipPuanSayaclari[kisiAnahtari]||0;
-  if(mevcutAdet<5){
-   takipPuanSayaclari[kisiAnahtari]=mevcutAdet+1;
-   if(u.t)add(u.t,5);else(u.bek=u.bek||[]).push({type:"puan",user:e.user,n:5});
-  }else{
-   msg=(e.name||e.user)+": takip puan sınırı (5) doldu!";
-  }
-  return;
- }
- if(e.type=="gift"&&!u.t){(u.bek=u.bek||[]).push(e);msg=(e.name||e.user)+": takımını yaz, hediyen bekliyor!";return}
- const t=u.t;if(!t){if((u.bek=u.bek||[]).length<30)u.bek.push(e);return}u.jump=Date.now()+1500;
- if(e.type=="like"){add(t,e.count);const once=t.like||0;t.like=once+e.count;if(Math.floor(t.like/100)>Math.floor(once/100)){add(t,50);gol={t,z:Date.now()};msg=t.k+" 100 beğeni! +50"}}
- if(e.type=="share")add(t,20);
- if(e.type=="gift"){
-  const v=e.coins,n=e.count,puan=v>=99?200:v>=30?150:v>=10?100:v>=2?50:10;
-  let m="+"+puan*n;add(t,puan*n);
-  if(v>=1000){rakipler(t).forEach(r=>{cal(t,r,.1);r.ice=Date.now()+10000});m="FIRTINA! Herkes dondu"}
-  else if(v>=499){const r=rakipler(t)[0];m="HIRSIZ! "+r.k+" takımından "+cal(t,r,.2)+" puan"}
-  else if(v>=199){const r=rakipler(t)[0];m="BUZ! "+r.k+" 15 sn dondu"}
-  if(v>=30)u.big=Date.now()+20000;
-  if(v>=99)kart(e,t.k+": "+m);
-  if(B.length<20)B.push({x:u.x,y:u.y,t,z:Date.now(),r:v>=30?2:1});
-  msg=(e.name||e.user)+" ("+t.k+") "+m}
-}
 function efekt(now,s){
  if(gol&&now-gol.z<1800){const k=(now-gol.z)/1800,[x,y]=pos(T.indexOf(gol.t));
   for(let i=0;i<24;i++){g.fillStyle=i%2?gol.t.a:gol.t.b;const a=i*.262;g.fillRect(x+Math.cos(a)*k*s*(2+i%3),y+Math.sin(a)*k*s*(2+i%3)+k*k*s*2,6,9)}
