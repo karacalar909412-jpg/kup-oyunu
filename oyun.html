@@ -68,6 +68,7 @@
       <option value="5">5 Tur</option>
     </select>
     <button id="ana-baslat-btn" class="menu-btn ana" type="button">Başlat</button>
+    <button id="yayin-baslat-btn" class="menu-btn" type="button" style="background:#fe2c55;color:#fff;border:none;box-shadow:0 3px 10px rgba(254,44,85,.35)">Yayın Başlat</button>
     <div id="ana-giris-durum" class="giris-durum"></div>
     <div class="menu-oyun-adi">Bu site @ardabeyy16 tarafından yapıldı 💚🤍</div>
   </div>
@@ -317,6 +318,26 @@ document.getElementById("hizli-demo").onclick=()=>{
  anaGirisEkrani.classList.remove("aktif");
  yayinAkisiniBagla();
  oyunuDevam();
+};
+document.getElementById("yayin-baslat-btn").onclick=()=>{
+ const webUrl="https://www.tiktok.com/";
+ const appUrl="tiktok://live";
+ anaGirisDurum.textContent="TikTok açılıyor...";
+ let uygulamaAcildi=false;
+ const gizlilikDegisti=()=>{if(document.hidden||document.webkitHidden)uygulamaAcildi=true};
+ document.addEventListener("visibilitychange",gizlilikDegisti,{once:true});
+ const yedekZamanlayici=setTimeout(()=>{
+  document.removeEventListener("visibilitychange",gizlilikDegisti);
+  if(!uygulamaAcildi){
+   window.open(webUrl,"_blank","noopener,noreferrer");
+  }
+ },900);
+ try{
+  location.href=appUrl;
+ }catch(e){
+  clearTimeout(yedekZamanlayici);
+  window.open(webUrl,"_blank","noopener,noreferrer");
+ }
 };
 function cikisYap(){
  aktifHesap=null;
