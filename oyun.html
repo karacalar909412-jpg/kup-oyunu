@@ -405,11 +405,18 @@ document.getElementById("menu-yeniden").onclick=oyunuYeniden;
 document.getElementById("menu-anamenu").onclick=()=>{
  localStorage.setItem("ts_tur",String(N));
  if(aktifKullanici)localStorage.setItem("ts_user",aktifKullanici);
- profilYaz({tur:N,kullanici:aktifKullanici});
- if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
+ if(aktifHesap){
+  localStorage.setItem("ts_aktif_hesap",JSON.stringify(aktifHesap));
+  sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici||aktifHesap.ad});
+ }
+ profilYaz({tur:N,kullanici:aktifKullanici||(aktifHesap?aktifHesap.ad:"")});
  if(!durdu){durdu=true;durmaAni=Date.now();durdurBtn.innerHTML=iconPlay}
  durdurMenusu.classList.remove("aktif");
  ayarlarMenusu.classList.remove("aktif");
+ if(location.protocol.startsWith("http")){
+  location.replace("/");
+  return;
+ }
  anaEkranSenkronize();
  anaGirisEkrani.classList.add("aktif");
 };
@@ -425,7 +432,10 @@ if(location.hostname&&location.protocol.startsWith("http")){
  fetch("/api/oturum",{headers:basliklar,credentials:"same-origin"}).then(r=>r.json()).then(d=>{
   if(d&&d.ok&&d.hesap){
    hesapVerileriniUygula(d.hesap,d.profil);
-   anaGirisDurum.textContent=`${d.hesap.saglayici} oturumu çerez ile aktif.`;
+   if(authDurumParam==="ok"&&history.replaceState){
+    history.replaceState(null,"","/");
+   }
+   anaGirisDurum.textContent=`${d.hesap.saglayici} oturumu aktif.`;
   }
  }).catch(()=>{});
 }
