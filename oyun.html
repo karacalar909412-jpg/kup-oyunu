@@ -1,711 +1,1329 @@
-<!doctype html><html lang="tr"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Takım Savaşları</title>
-<style>
-  body{margin:0;background:#070d2a;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
-  canvas{display:block;margin:auto}
-  #durdur-btn{position:fixed;top:6px;left:6px;z-index:20;height:22px;padding:0 7px;gap:4px;background:rgba(10,138,58,.92);color:#fff;border:1px solid rgba(255,255,255,.85);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;line-height:1;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
-  #durdur-btn:active{transform:scale(.95)}
-  #durdur-btn svg{width:9px;height:9px;fill:currentColor;display:block;flex-shrink:0}
-  #ana-ayarlar-btn{position:fixed;top:6px;right:6px;z-index:26;height:22px;padding:0 7px;gap:4px;background:rgba(17,28,82,.92);color:#ffd500;border:1px solid rgba(255,213,0,.85);border-radius:6px;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;line-height:1;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
-  .giris-ekrani.aktif #ana-ayarlar-btn{display:flex}
-  #ana-ayarlar-btn:active{transform:scale(.95)}
-  #ana-ayarlar-btn svg{width:10px;height:10px;fill:currentColor;display:block;flex-shrink:0}
-  .menu-katman{position:fixed;inset:0;z-index:30;background:rgba(5,10,36,.82);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
-  .menu-katman.aktif{display:flex}
-  .menu-kutu{background:linear-gradient(180deg,#111c52 0%,#0b1240 100%);border:2px solid #ffd500;border-radius:20px;padding:20px 18px;width:100%;max-width:270px;display:flex;flex-direction:column;gap:9px;text-align:center;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.6)}
-  .menu-baslik{font-size:18px;font-weight:900;color:#ffd500;margin-bottom:4px;letter-spacing:.3px}
-  .menu-btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,213,0,.28);border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .1s}
-  .menu-btn:active{transform:scale(.97)}
-  .menu-btn.ana{background:#ffd500;color:#0b1240;border:none;box-shadow:0 3px 10px rgba(255,213,0,.25)}
-  .menu-imza{margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,213,0,.2);display:flex;flex-direction:column;align-items:center;gap:6px}
-  .menu-kullanici{font-size:12px;font-weight:800;color:#ffe45c;letter-spacing:.2px}
-  .menu-takip-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#fe2c55;color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px;font-size:11.5px;font-weight:800;box-shadow:0 2px 8px rgba(254,44,85,.35);transition:transform .1s}
-  .menu-takip-btn:active{transform:scale(.96)}
-  .menu-oyun-adi{font-size:10px;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.2px;margin-top:2px;text-align:center}
-  .ayar-satir{display:flex;align-items:center;justify-content:space-between;background:rgba(5,10,36,.55);border:1px solid rgba(255,213,0,.2);border-radius:12px;padding:10px 13px;font-size:13px;font-weight:700}
-  .login-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,213,0,.3);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;cursor:pointer;transition:transform .1s}
-  .login-btn:active{transform:scale(.97)}
-  .login-input{width:100%;box-sizing:border-box;background:rgba(5,10,36,.75);color:#fff;border:1px solid rgba(255,213,0,.35);border-radius:11px;padding:9px 11px;font-size:13px;font-weight:700;outline:none}
-  .login-rozet{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,213,0,.14);border:1px solid rgba(255,213,0,.45);border-radius:12px;padding:8px 11px;font-size:12px;font-weight:800;color:#ffe45c}
-  .cikis-mini{background:rgba(254,44,85,.85);color:#fff;border:none;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer}
-  .giris-ekrani{position:fixed;inset:0;z-index:25;background:rgba(5,10,36,.88);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
-  .giris-ekrani.aktif{display:flex}
-  .giris-kart{background:linear-gradient(180deg,#111c52 0%,#0b1240 100%);border:2px solid #ffd500;border-radius:22px;padding:20px 18px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;text-align:center;color:#fff;box-shadow:0 14px 36px rgba(0,0,0,.65)}
-  .giris-baslik{font-size:20px;font-weight:900;color:#ffd500;line-height:1.2}
-  .giris-alt{font-size:12px;color:rgba(255,255,255,.78);font-weight:600}
-  .sekme-satir{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(5,10,36,.6);padding:4px;border-radius:12px;border:1px solid rgba(255,213,0,.22)}
-  .sekme-btn{background:transparent;color:#fff;border:none;border-radius:9px;padding:7px;font-size:12.5px;font-weight:800;cursor:pointer}
-  .sekme-btn.aktif{background:#ffd500;color:#0b1240}
-  .giris-durum{font-size:11.5px;font-weight:700;color:#ffe45c;min-height:16px}
-  .sosyal-satir{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .sosyal-mini{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,213,0,.28);border-radius:10px;padding:7px 4px;font-size:11px;font-weight:800;cursor:pointer}
-</style>
-<button id="durdur-btn" type="button" aria-label="Duraklat"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Duraklat</span></button>
-<div id="ana-giris-ekrani" class="giris-ekrani aktif">
-  <button id="ana-ayarlar-btn" type="button" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg><span>Ayarlar</span></button>
-  <div class="giris-kart">
-    <div style="font-size:28px">⚽ 🏆</div>
-    <div class="giris-baslik">@ardabeyy16<br>Takım Savaşları</div>
-    <a class="menu-takip-btn" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener noreferrer">+ Takip et</a>
-    <div id="ana-hesap-ozet" class="login-rozet" style="display:none">
-      <span id="ana-hesap-metin"></span>
-      <button id="ana-hesap-cikis" class="cikis-mini" type="button">Çıkış</button>
-    </div>
-    <div id="kimlik-form-alani" style="display:flex;flex-direction:column;gap:8px">
-      <div class="sekme-satir">
-        <button id="sekme-giris" class="sekme-btn aktif" type="button">Giriş Yap</button>
-        <button id="sekme-kayit" class="sekme-btn" type="button">Kayıt Ol</button>
-      </div>
-      <input id="auth-kullanici" class="login-input" type="text" placeholder="Kullanıcı adı veya TikTok (@olmadan)" maxlength="24">
-      <input id="auth-sifre" class="login-input" type="password" placeholder="Şifre (en az 4 karakter)" maxlength="64">
-      <button id="auth-gonder" class="menu-btn ana" type="button">Giriş Yap</button>
-      <div class="sosyal-satir">
-        <button id="hizli-google" class="sosyal-mini" type="button">Google</button>
-        <button id="hizli-tiktok" class="sosyal-mini" type="button">TikTok</button>
-        <button id="hizli-facebook" class="sosyal-mini" type="button">Facebook</button>
-      </div>
-      <button id="hizli-demo" class="menu-btn" type="button" style="padding:8px;font-size:12px">Demo Modu (Test Yayını)</button>
-    </div>
-    <select id="ana-tur-sec" class="login-input" style="background:#fff;color:#0b1240;font-weight:800;text-align:center">
-      <option value="1" selected>1 Tur</option>
-      <option value="3">3 Tur</option>
-      <option value="5">5 Tur</option>
-    </select>
-    <button id="ana-baslat-btn" class="menu-btn ana" type="button">Başlat</button>
-    <button id="yayin-baslat-btn" class="menu-btn" type="button" style="background:#fe2c55;color:#fff;border:none;box-shadow:0 3px 10px rgba(254,44,85,.35);display:inline-flex;align-items:center;justify-content:center;gap:7px"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="2.7" fill="currentColor"/><path d="M8.6 8.6a4.8 4.8 0 0 0 0 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg><span>Yayın Başlat</span></button>
-    <div id="ana-giris-durum" class="giris-durum"></div>
-    <div class="menu-imza">
-      <div class="menu-kullanici">@ardabeyy16</div>
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Takım Savaşları</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #070d2a;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #fff;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    canvas {
+      display: block;
+      margin: auto;
+      position: relative;
+      z-index: 1;
+    }
+    #durdur-btn {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      z-index: 20;
+      height: 26px;
+      padding: 0 9px;
+      gap: 4px;
+      background: rgba(10, 138, 58, 0.95);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    #durdur-btn:active { transform: scale(0.95); }
+    #durdur-btn svg { width: 10px; height: 10px; fill: currentColor; flex-shrink: 0; }
+
+    #ana-ayarlar-btn {
+      position: fixed;
+      top: 8px;
+      right: 8px;
+      z-index: 26;
+      height: 26px;
+      padding: 0 9px;
+      gap: 4px;
+      background: rgba(17, 28, 82, 0.95);
+      color: #ffd500;
+      border: 1px solid rgba(255, 213, 0, 0.85);
+      border-radius: 7px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .giris-ekrani.aktif #ana-ayarlar-btn { display: flex; }
+    #ana-ayarlar-btn:active { transform: scale(0.95); }
+    #ana-ayarlar-btn svg { width: 11px; height: 11px; fill: currentColor; flex-shrink: 0; }
+
+    .menu-katman {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(5, 10, 36, 0.84);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .menu-katman.aktif { display: flex; }
+
+    .menu-kutu {
+      background: linear-gradient(180deg, #111c52 0%, #0b1240 100%);
+      border: 2px solid #ffd500;
+      border-radius: 20px;
+      padding: 20px 18px;
+      width: 100%;
+      max-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .menu-baslik { font-size: 18px; font-weight: 900; color: #ffd500; margin-bottom: 4px; }
+    .menu-btn {
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      border: 1px solid rgba(255, 213, 0, 0.3);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .menu-btn:active { transform: scale(0.97); }
+    .menu-btn.ana {
+      background: #ffd500;
+      color: #0b1240;
+      border: none;
+      box-shadow: 0 3px 10px rgba(255, 213, 0, 0.25);
+    }
+
+    .menu-imza {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 213, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .menu-kullanici { font-size: 12px; font-weight: 800; color: #ffe45c; }
+    .menu-takip-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #fe2c55;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(254, 44, 85, 0.35);
+    }
+    .menu-oyun-adi { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.6); text-align: center; }
+
+    .ayar-satir {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(5, 10, 36, 0.55);
+      border: 1px solid rgba(255, 213, 0, 0.2);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .login-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      border: 1px solid rgba(255, 213, 0, 0.3);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .login-input {
+      width: 100%;
+      background: rgba(5, 10, 36, 0.78);
+      color: #fff;
+      border: 1px solid rgba(255, 213, 0, 0.35);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      user-select: text;
+    }
+    .login-rozet {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 213, 0, 0.14);
+      border: 1px solid rgba(255, 213, 0, 0.45);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffe45c;
+    }
+    .cikis-mini {
+      background: rgba(254, 44, 85, 0.9);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .giris-ekrani {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(5, 10, 36, 0.88);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .giris-ekrani.aktif { display: flex; }
+
+    .giris-kart {
+      background: linear-gradient(180deg, #111c52 0%, #0b1240 100%);
+      border: 2px solid #ffd500;
+      border-radius: 22px;
+      padding: 18px 16px;
+      width: 100%;
+      max-width: 325px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+    .giris-baslik { font-size: 19px; font-weight: 900; color: #ffd500; line-height: 1.2; }
+    .sekme-satir {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(5, 10, 36, 0.65);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 213, 0, 0.22);
+    }
+    .sekme-btn {
+      background: transparent;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sekme-btn.aktif { background: #ffd500; color: #0b1240; }
+    .giris-durum { font-size: 11.5px; font-weight: 700; color: #ffe45c; min-height: 16px; }
+    .sosyal-satir { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sosyal-mini {
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      border: 1px solid rgba(255, 213, 0, 0.3);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <button id="durdur-btn" type="button" aria-label="Duraklat">
+    <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+    <span>Duraklat</span>
+  </button>
+
+  <div id="ana-giris-ekrani" class="giris-ekrani aktif">
+    <button id="ana-ayarlar-btn" type="button" aria-label="Ayarlar">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>
+      <span>Ayarlar</span>
+    </button>
+
+    <div class="giris-kart">
+      <div style="font-size:26px">⚽ 🏆</div>
+      <div class="giris-baslik">@ardabeyy16<br>Takım Savaşları</div>
       <a class="menu-takip-btn" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener noreferrer">+ Takip et</a>
-      <div class="menu-oyun-adi">@ardabeyy16 Takım Savaşları</div>
-    </div>
-    <div class="menu-oyun-adi">Bu site @ardabeyy16 tarafından yapıldı 💚🤍</div>
-  </div>
-</div>
-<div id="durdur-menusu" class="menu-katman">
-  <div class="menu-kutu">
-    <div class="menu-baslik">Oyun Durduruldu</div>
-    <button id="menu-devam" class="menu-btn ana" type="button">Devam et</button>
-    <button id="menu-yeniden" class="menu-btn" type="button">Yeniden başlat</button>
-    <button id="menu-anamenu" class="menu-btn" type="button">Ana menü</button>
-    <button id="menu-ayarlar" class="menu-btn" type="button">Ayarlar</button>
-    <div class="menu-imza">
-      <div class="menu-kullanici">@ardabeyy16</div>
-      <a class="menu-takip-btn" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener noreferrer">+ Takip et</a>
-      <div class="menu-oyun-adi">@ardabeyy16 Takım Savaşları</div>
-    </div>
-  </div>
-</div>
-<div id="ayarlar-menusu" class="menu-katman">
-  <div class="menu-kutu">
-    <div class="menu-baslik">Ayarlar</div>
-    <div id="hesap-kutusu" class="login-rozet" style="display:none">
-      <span id="hesap-bilgi"></span>
-      <button id="hesap-cikis" class="cikis-mini" type="button">Çıkış</button>
-    </div>
-    <div id="giris-butonlari" style="display:flex;flex-direction:column;gap:7px">
-      <button id="giris-google" class="login-btn" type="button">Google ile Giriş Yap</button>
-      <button id="giris-tiktok" class="login-btn" type="button">TikTok ile Giriş Yap</button>
-      <button id="giris-facebook" class="login-btn" type="button">Facebook ile Giriş Yap</button>
-    </div>
-    <input id="giris-ad-input" class="login-input" type="text" placeholder="Kullanıcı adın (@ardabeyy16)" maxlength="24">
-    <div class="ayar-satir">
-      <span>Tur Sayısı</span>
-      <select id="ayar-tur-sec" style="background:#0b1240;color:#ffe45c;border:1px solid rgba(255,213,0,.4);border-radius:8px;padding:4px 8px;font-weight:800">
-        <option value="1">1 Tur</option>
+
+      <div id="ana-hesap-ozet" class="login-rozet" style="display:none">
+        <span id="ana-hesap-metin"></span>
+        <button id="ana-hesap-cikis" class="cikis-mini" type="button">Çıkış</button>
+      </div>
+
+      <div id="kimlik-form-alani" style="display:flex;flex-direction:column;gap:7px">
+        <div class="sekme-satir">
+          <button id="sekme-giris" class="sekme-btn aktif" type="button">Giriş Yap</button>
+          <button id="sekme-kayit" class="sekme-btn" type="button">Kayıt Ol</button>
+        </div>
+        <input id="auth-kullanici" class="login-input" type="text" placeholder="Kullanıcı adı veya TikTok (@olmadan)" maxlength="32">
+        <input id="auth-sifre" class="login-input" type="password" placeholder="Şifre (en az 4 karakter)" maxlength="64">
+        <button id="auth-gonder" class="menu-btn ana" type="button">Giriş Yap</button>
+        <div class="sosyal-satir">
+          <button id="hizli-google" class="sosyal-mini" type="button">Google</button>
+          <button id="hizli-tiktok" class="sosyal-mini" type="button">TikTok</button>
+          <button id="hizli-facebook" class="sosyal-mini" type="button">Facebook</button>
+        </div>
+        <button id="hizli-demo" class="menu-btn" type="button" style="padding:8px;font-size:12px">Demo Modu (Test Yayını)</button>
+      </div>
+
+      <select id="ana-tur-sec" class="login-input" style="background:#fff;color:#0b1240;font-weight:800;text-align:center">
+        <option value="1" selected>1 Tur</option>
         <option value="3">3 Tur</option>
         <option value="5">5 Tur</option>
       </select>
-    </div>
-    <div class="ayar-satir">
-      <span>Mevcut Tur</span>
-      <span id="ayar-tur-bilgi" style="color:#ffe45c">1/1</span>
-    </div>
-    <div class="ayar-satir">
-      <span>Müzik</span>
-      <button id="ayar-muzik-btn" class="cikis-mini" type="button" style="background:#0a8a3a;padding:5px 10px">Açık</button>
-    </div>
-    <div class="ayar-satir">
-      <span>Ses Efektleri</span>
-      <button id="ayar-ses-btn" class="cikis-mini" type="button" style="background:#0a8a3a;padding:5px 10px">Açık</button>
-    </div>
-    <button id="ayar-kaydet" class="menu-btn ana" type="button">Kaydet ve Geri</button>
-  </div>
-</div>
-<canvas></canvas>
-<script>
-const T=[["FB","#ffd500","#06205c","fener fenerbahce"],["GS","#fdb912","#a90432","cimbom galatasaray"],["BJK","#fff","#111","besiktas"],["TS","#7a1530","#55b5e5","trabzon trabzonspor"],["AS","#0a8a3a","#d71920","amed amedspor"],["BS","#fff","#078a3c","bursa bursaspor"],["SAM","#fff","#d71920","samsun samsunspor"],["ANK","#ffd200","#14245c","ankara ankaragucu"],["KAY","#ffd500","#d71920","kayseri kayserispor"],["SİV","#fff","#d71920","sivas sivasspor"],["İBFK","#f26522","#0b2a55","basaksehir ibfk"],["GÖZ","#ffd500","#d71920","goztepe goz"],["KON","#fff","#008a45","konya konyaspor"]]
-.map(([k,a,b,al])=>({k,a,b,al,p:0,cup:0,x2:0,ice:0}));
-T.forEach(t=>{const i=new Image();i.onload=()=>t.logo=i;i.src="/logo/"+t.k.replace("İ","I").replace("Ö","O")});
-const norm=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ç/g,"c").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").trim();
-const c=document.querySelector("canvas"),g=c.getContext("2d");
-let W,H,U={},msg="Takımının adını yaz!",end=Date.now()+300000;
-let durdu=false,durmaAni=0;
-let muzikAcik=localStorage.getItem("ts_muzik")!=="0";
-let sesEfektiAcik=localStorage.getItem("ts_ses_efekti")!=="0";
-let takipSesAudio=null;
-const takipPuanSayaclari={};
-function takipSesiCal(){
- if(durdu||!sesEfektiAcik)return;
- try{
-  if(takipSesAudio){
-   try{takipSesAudio.pause();takipSesAudio.currentTime=0}catch(e){}
-  }
-  const adaylar=["/sesler/takip.mp3","/sesler/takip.ogg","/sesler/takip.wav","/sesler/takip.m4a"];
-  let idx=0;
-  const dene=()=>{
-   if(idx>=adaylar.length)return;
-   try{
-    const ses=new Audio(adaylar[idx++]);
-    ses.volume=.85;
-    takipSesAudio=ses;
-    ses.onerror=()=>dene();
-    ses.play().catch(()=>{});
-   }catch(e){}
-  };
-  dene();
- }catch(e){}
-}
-const bg=document.createElement("canvas");
-function size(){W=Math.min(innerWidth,innerHeight*9/16);H=innerHeight;const d=Math.min(devicePixelRatio||1,1.5);
- for(const k of[c,bg]){k.width=W*d;k.height=H*d;k.getContext("2d").setTransform(d,0,0,d,0,0)}
- c.style.width=W+"px";c.style.height=H+"px";
- const b=bg.getContext("2d"),dolu=(c,x,y,w,h)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
- let l=b.createLinearGradient(0,0,0,H);l.addColorStop(0,"#050a24");l.addColorStop(.13,"#1b2a5c");l.addColorStop(1,"#070d2a");dolu(l,0,0,W,H);
- const renk=["#ffd500","#e0243a","#fff","#55b5e5","#0a8a3a","#f26522"];
- for(let i=0;i<700;i++)dolu(renk[i%6]+"88",(i*97.3)%W,H*.065+(i*53.7)%(H*.06),3,3);
- for(const x of[W*.06,W*.94]){const p=b.createRadialGradient(x,H*.02,0,x,H*.02,W*.45);p.addColorStop(0,"#fffc");p.addColorStop(.12,"#cfe0ff55");p.addColorStop(1,"#0000");dolu(p,0,0,W,H*.4)}
- for(let i=0;i<10;i++)dolu(i%2?"#1f7f45":"#19703c",W*.02,H*(.125+.0705*i),W*.96,H*.0705+1);
- b.strokeStyle="#fff5";b.lineWidth=2;b.strokeRect(W*.04,H*.13,W*.92,H*.69);
- b.beginPath();b.moveTo(W*.04,H*.475);b.lineTo(W*.96,H*.475);b.stroke();
- b.beginPath();b.arc(W/2,H*.475,W*.17,0,7);b.stroke();
- b.strokeRect(W*.28,H*.13,W*.44,H*.045);b.strokeRect(W*.28,H*.775,W*.44,H*.045);
- l=b.createRadialGradient(W/2,H*.45,W*.2,W/2,H*.45,H*.6);l.addColorStop(0,"#0000");l.addColorStop(1,"#0009");dolu(l,0,0,W,H)}
-size();onresize=size;
-const pos=i=>[W*(i==12?.5:.18+.32*(i%3)),H*(.185+.13*Math.floor(i/3))];
-const lider=()=>[...T].sort((x,y)=>y.p-x.p)[0];
-function add(t,n){if(Date.now()<t.ice)return;t.p+=n*(Date.now()<t.x2?2:1)}
-function user(n){return U[n]||(U[n]={x:Math.random()*W,y:H*.9,t:null,big:0,jump:0,seen:0})}
-let Q=[],K=null,B=[],gol=null,nabiz=Date.now();
-function kart(e,alt){if(Q.length>8)return;const k={ad:(e.name||e.user)+(e.name&&e.name!=e.user?" @"+e.user:""),alt};if(e.foto){k.img=new Image();k.img.referrerPolicy="no-referrer";k.img.src=e.foto}Q.push(k)}
-const rakipler=t=>T.filter(x=>x!=t).sort((x,y)=>y.p-x.p);
-function cal(t,r,o){const s=Math.floor(r.p*o);r.p-=s;t.p+=s;return s}
-let faz="say",fazT=Date.now()+3500,tur=1,sampiyon=null,ertele=[],gecmis=[],seri=0;
-const params=new URLSearchParams(location.search);
-let aktifHesap=null;
-try{aktifHesap=JSON.parse(localStorage.getItem("ts_aktif_hesap")||"null")}catch(e){aktifHesap=null}
-function hesapAnahtari(){return aktifHesap?`ts_profil_${aktifHesap.saglayici}_${aktifHesap.ad}`:"ts_misafir"}
-function profilOku(){
- try{return JSON.parse(localStorage.getItem(hesapAnahtari())||"{}")}catch(e){return{}}
-}
-function profilYaz(veri){
- const mevcut=profilOku();
- localStorage.setItem(hesapAnahtari(),JSON.stringify({...mevcut,...veri}));
-}
-const savedTur=+profilOku().tur||+localStorage.getItem("ts_tur");
-let N=[1,3,5].includes(+params.get("tur"))?+params.get("tur"):([1,3,5].includes(savedTur)?savedTur:1);
-let aktifKullanici=params.get("user")||params.get("ad")||params.get("kullanici")||profilOku().kullanici||localStorage.getItem("ts_user")||"";
-let demoModuAktif=params.get("demo")==="1";
-if(params.get("tur")&&[1,3,5].includes(+params.get("tur")))localStorage.setItem("ts_tur",params.get("tur"));
-if(params.get("user")||params.get("ad")||params.get("kullanici"))localStorage.setItem("ts_user",aktifKullanici);
-let authModu="giris";
-let oturumToken=localStorage.getItem("ts_oturum_token")||"";
-const anaGirisEkrani=document.getElementById("ana-giris-ekrani");
-const anaTurSec=document.getElementById("ana-tur-sec");
-const authKullanici=document.getElementById("auth-kullanici");
-const authSifre=document.getElementById("auth-sifre");
-const authGonder=document.getElementById("auth-gonder");
-const sekmeGiris=document.getElementById("sekme-giris");
-const sekmeKayit=document.getElementById("sekme-kayit");
-const anaGirisDurum=document.getElementById("ana-giris-durum");
-const anaHesapOzet=document.getElementById("ana-hesap-ozet");
-const anaHesapMetin=document.getElementById("ana-hesap-metin");
-const kimlikFormAlani=document.getElementById("kimlik-form-alani");
-const sirala=()=>T.filter(t=>t.top).sort((a,b)=>b.cup-a.cup||b.top-a.top);
-function sifirla(){T.forEach(t=>t.p=t.x2=t.ice=t.like=0);B=[];gol=null}
 
-const durdurBtn=document.getElementById("durdur-btn");
-const durdurMenusu=document.getElementById("durdur-menusu");
-const ayarlarMenusu=document.getElementById("ayarlar-menusu");
-const ayarTurBilgi=document.getElementById("ayar-tur-bilgi");
-const ayarTurSec=document.getElementById("ayar-tur-sec");
-const girisAdInput=document.getElementById("giris-ad-input");
-const hesapKutusu=document.getElementById("hesap-kutusu");
-const hesapBilgi=document.getElementById("hesap-bilgi");
-const girisButonlari=document.getElementById("giris-butonlari");
-const ayarMuzikBtn=document.getElementById("ayar-muzik-btn");
-const ayarSesBtn=document.getElementById("ayar-ses-btn");
-let ayarKaynakMenusu="durdur";
-function sesButonlariniGuncelle(){
- ayarMuzikBtn.textContent=muzikAcik?"Açık":"Kapalı";
- ayarMuzikBtn.style.background=muzikAcik?"#0a8a3a":"#fe2c55";
- ayarSesBtn.textContent=sesEfektiAcik?"Açık":"Kapalı";
- ayarSesBtn.style.background=sesEfektiAcik?"#0a8a3a":"#fe2c55";
- if(!muzikAcik&&takipSesAudio){
-  try{takipSesAudio.pause()}catch(e){}
- }
-}
-function kanalAdiTemizle(ad){
- if(!ad)return "";
- const temiz=String(ad).trim().replace(/^@+/,"").replace(/\s+/g,"").trim();
- return temiz;
-}
-ayarMuzikBtn.onclick=()=>{
- muzikAcik=!muzikAcik;
- localStorage.setItem("ts_muzik",muzikAcik?"1":"0");
- profilYaz({muzik:muzikAcik});
- sesButonlariniGuncelle();
-};
-ayarSesBtn.onclick=()=>{
- sesEfektiAcik=!sesEfektiAcik;
- localStorage.setItem("ts_ses_efekti",sesEfektiAcik?"1":"0");
- profilYaz({sesEfekti:sesEfektiAcik});
- sesButonlariniGuncelle();
-};
-const iconPause='<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Duraklat</span>';
-const iconPlay='<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg><span>Devam et</span>';
-function anaEkranSenkronize(){
- anaTurSec.value=String(N);
- authKullanici.value=aktifKullanici||(aktifHesap?aktifHesap.ad:"");
- if(aktifHesap){
-  anaHesapOzet.style.display="flex";
-  anaHesapMetin.textContent=`${aktifHesap.saglayici}: ${aktifHesap.ad}`;
-  kimlikFormAlani.style.display="none";
- }else{
-  anaHesapOzet.style.display="none";
-  kimlikFormAlani.style.display="flex";
- }
-}
-function ayarlariYenile(){
- const p=profilOku();
- if(typeof p.muzik==="boolean"){muzikAcik=p.muzik;localStorage.setItem("ts_muzik",muzikAcik?"1":"0")}
- if(typeof p.sesEfekti==="boolean"){sesEfektiAcik=p.sesEfekti;localStorage.setItem("ts_ses_efekti",sesEfektiAcik?"1":"0")}
- ayarTurSec.value=String(N);
- ayarTurBilgi.textContent=tur+"/"+N+" Tur";
- girisAdInput.value=aktifKullanici||p.kullanici||(aktifHesap?aktifHesap.ad:"");
- if(aktifHesap){
-  hesapKutusu.style.display="flex";
-  hesapBilgi.textContent=`${aktifHesap.saglayici}: ${aktifHesap.ad}`;
-  girisButonlari.style.display="none";
- }else{
-  hesapKutusu.style.display="none";
-  girisButonlari.style.display="flex";
- }
- sesButonlariniGuncelle();
- anaEkranSenkronize();
-}
-function hesapVerileriniUygula(hesap,veri){
- aktifHesap=hesap;
- demoModuAktif=false;
- localStorage.setItem("ts_aktif_hesap",JSON.stringify(aktifHesap));
- const turDegeri=veri&&[1,3,5].includes(+veri.tur)?+veri.tur:+profilOku().tur;
- if([1,3,5].includes(turDegeri)){N=turDegeri;localStorage.setItem("ts_tur",String(N))}
- const adDegeri=kanalAdiTemizle((veri&&veri.kullanici)||profilOku().kullanici||(hesap&&hesap.ad)||"");
- aktifKullanici=adDegeri;
- localStorage.setItem("ts_user",aktifKullanici);
- profilYaz({tur:N,kullanici:aktifKullanici});
- ayarlariYenile();
- yayinAkisiniBagla();
-}
-async function sunucuHesapIstegi(endpoint,govde){
- if(!location.hostname||!location.protocol.startsWith("http"))return null;
- try{
-  const r=await fetch(endpoint,{
-   method:"POST",
-   headers:{"Content-Type":"application/json","x-oturum-token":oturumToken},
-   body:JSON.stringify(govde||{})
-  });
-  return await r.json();
- }catch(e){return null}
-}
-async function saglayiciIleGir(saglayici){
- const yolMap={Google:"/auth/google",TikTok:"/auth/tiktok",Facebook:"/auth/facebook"};
- const hedefYol=yolMap[saglayici];
- anaGirisDurum.textContent=`${saglayici} giriş sayfasına yönlendiriliyorsunuz...`;
- if(hedefYol&&location.protocol.startsWith("http")){
-  location.href=hedefYol;
-  return;
- }
- const girilen=kanalAdiTemizle(girisAdInput.value||authKullanici.value||aktifKullanici||"");
- if(!girilen){
-  anaGirisDurum.textContent=`${saglayici} için kullanıcı adı girin.`;
-  return;
- }
- hesapVerileriniUygula({saglayici,ad:girilen},{tur:N,kullanici:girilen});
- anaGirisDurum.textContent=`${saglayici} ile giriş yapıldı.`;
-}
-sekmeGiris.onclick=()=>{
- authModu="giris";
- sekmeGiris.classList.add("aktif");
- sekmeKayit.classList.remove("aktif");
- authGonder.textContent="Giriş Yap";
- anaGirisDurum.textContent="";
-};
-sekmeKayit.onclick=()=>{
- authModu="kayit";
- sekmeKayit.classList.add("aktif");
- sekmeGiris.classList.remove("aktif");
- authGonder.textContent="Kayıt Ol";
- anaGirisDurum.textContent="";
-};
-authGonder.onclick=async()=>{
- const ad=kanalAdiTemizle(authKullanici.value);
- const sifre=authSifre.value||"";
- if(!ad){anaGirisDurum.textContent="Lütfen kullanıcı adı gir.";return}
- if(sifre.length<4){anaGirisDurum.textContent="Şifre en az 4 karakter olmalı.";return}
- anaGirisDurum.textContent=authModu==="kayit"?"Kayıt oluşturuluyor...":"Giriş kontrol ediliyor...";
- const sunucuYanit=await sunucuHesapIstegi(authModu==="kayit"?"/api/kayit":"/api/giris",{kullaniciAdi:ad,sifre,tur:N});
- if(sunucuYanit&&sunucuYanit.ok){
-  if(sunucuYanit.token){oturumToken=sunucuYanit.token;localStorage.setItem("ts_oturum_token",oturumToken)}
-  hesapVerileriniUygula(sunucuYanit.hesap,sunucuYanit.profil);
-  authSifre.value="";
-  anaGirisDurum.textContent=authModu==="kayit"?"Kayıt tamamlandı ve giriş yapıldı!":"Giriş başarılı!";
-  return;
- }
- if(sunucuYanit&&!sunucuYanit.ok){
-  anaGirisDurum.textContent=sunucuYanit.hata||"İşlem başarısız oldu.";
-  return;
- }
- const yerelHesaplar=JSON.parse(localStorage.getItem("ts_yerel_hesaplar")||"{}");
- const anahtar=ad.toLocaleLowerCase("tr");
- if(authModu==="kayit"){
-  if(yerelHesaplar[anahtar]){anaGirisDurum.textContent="Bu kullanıcı adı zaten kayıtlı.";return}
-  yerelHesaplar[anahtar]={ad,sifre,profil:{tur:N,kullanici:ad}};
-  localStorage.setItem("ts_yerel_hesaplar",JSON.stringify(yerelHesaplar));
-  hesapVerileriniUygula({saglayici:"Hesap",ad},{tur:N,kullanici:ad});
-  authSifre.value="";
-  anaGirisDurum.textContent="Kayıt olundu!";
- }else{
-  const kayit=yerelHesaplar[anahtar];
-  if(!kayit||kayit.sifre!==sifre){anaGirisDurum.textContent="Kullanıcı adı veya şifre hatalı.";return}
-  hesapVerileriniUygula({saglayici:"Hesap",ad:kayit.ad},kayit.profil);
-  authSifre.value="";
-  anaGirisDurum.textContent="Giriş yapıldı!";
- }
-};
-document.getElementById("hizli-google").onclick=()=>saglayiciIleGir("Google");
-document.getElementById("hizli-tiktok").onclick=()=>saglayiciIleGir("TikTok");
-document.getElementById("hizli-facebook").onclick=()=>saglayiciIleGir("Facebook");
-document.getElementById("hizli-demo").onclick=()=>{
- demoModuAktif=true;
- aktifKullanici="demo";
- localStorage.setItem("ts_user","demo");
- const yeniTur=+anaTurSec.value;
- if([1,3,5].includes(yeniTur)){N=yeniTur;localStorage.setItem("ts_tur",String(N))}
- anaGirisDurum.textContent="Demo modu seçildi.";
- anaGirisEkrani.classList.remove("aktif");
- yayinAkisiniBagla();
- oyunuDevam();
-};
-document.getElementById("yayin-baslat-btn").onclick=()=>{
- const webUrl="https://www.tiktok.com/";
- const appUrl="tiktok://live";
- const mobilMi=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"");
- anaGirisDurum.textContent="TikTok açılıyor...";
- if(!mobilMi){
-  window.open(webUrl,"_blank","noopener,noreferrer");
-  return;
- }
- let uygulamaAcildi=false;
- const gizlilikDegisti=()=>{if(document.hidden||document.webkitHidden)uygulamaAcildi=true};
- document.addEventListener("visibilitychange",gizlilikDegisti,{once:true});
- const yedekZamanlayici=setTimeout(()=>{
-  document.removeEventListener("visibilitychange",gizlilikDegisti);
-  if(!uygulamaAcildi){
-   window.open(webUrl,"_blank","noopener,noreferrer");
-  }
- },900);
- try{
-  location.href=appUrl;
- }catch(e){
-  clearTimeout(yedekZamanlayici);
-  window.open(webUrl,"_blank","noopener,noreferrer");
- }
-};
-function cikisYap(){
- aktifHesap=null;
- demoModuAktif=false;
- localStorage.removeItem("ts_aktif_hesap");
- if(oturumToken){
-  sunucuHesapIstegi("/api/cikis",{});
-  oturumToken="";
-  localStorage.removeItem("ts_oturum_token");
- }
- anaGirisDurum.textContent="Çıkış yapıldı.";
- ayarlariYenile();
-}
-document.getElementById("ana-hesap-cikis").onclick=cikisYap;
-anaTurSec.onchange=()=>{
- const yeniTur=+anaTurSec.value;
- if([1,3,5].includes(yeniTur)){
-  N=yeniTur;
-  localStorage.setItem("ts_tur",String(N));
-  profilYaz({tur:N});
-  if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
- }
-};
-document.getElementById("ana-baslat-btn").onclick=()=>{
- const yeniTur=+anaTurSec.value;
- if([1,3,5].includes(yeniTur)){N=yeniTur;localStorage.setItem("ts_tur",String(N))}
- const girilenAd=kanalAdiTemizle(authKullanici.value||(aktifHesap?aktifHesap.ad:"")||aktifKullanici);
- if(girilenAd&&girilenAd.toLowerCase()!=="demo"){
-  aktifKullanici=girilenAd;
-  demoModuAktif=false;
-  localStorage.setItem("ts_user",aktifKullanici);
- }else if(girilenAd.toLowerCase()==="demo"){
-  aktifKullanici="demo";
-  demoModuAktif=true;
-  localStorage.setItem("ts_user","demo");
- }else{
-  aktifKullanici="";
-  demoModuAktif=false;
-  localStorage.setItem("ts_user","");
- }
- profilYaz({tur:N,kullanici:aktifKullanici});
- if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
- anaGirisEkrani.classList.remove("aktif");
- yayinAkisiniBagla();
- oyunuDevam();
-};
-document.getElementById("ana-ayarlar-btn").onclick=()=>{
- ayarKaynakMenusu="ana";
- ayarlariYenile();
- ayarlarMenusu.classList.add("aktif");
-};
-document.getElementById("giris-google").onclick=()=>saglayiciIleGir("Google");
-document.getElementById("giris-tiktok").onclick=()=>saglayiciIleGir("TikTok");
-document.getElementById("giris-facebook").onclick=()=>saglayiciIleGir("Facebook");
-document.getElementById("hesap-cikis").onclick=cikisYap;
-document.getElementById("ayar-kaydet").onclick=()=>{
- const yeniTur=+ayarTurSec.value;
- if([1,3,5].includes(yeniTur)){
-  N=yeniTur;
-  localStorage.setItem("ts_tur",String(N));
- }
- const yeniAd=kanalAdiTemizle(girisAdInput.value);
- if(yeniAd&&yeniAd.toLowerCase()!=="demo"){
-  aktifKullanici=yeniAd;
-  demoModuAktif=false;
-  localStorage.setItem("ts_user",aktifKullanici);
- }else if(yeniAd.toLowerCase()==="demo"){
-  aktifKullanici="demo";
-  demoModuAktif=true;
-  localStorage.setItem("ts_user","demo");
- }else{
-  aktifKullanici="";
-  demoModuAktif=false;
-  localStorage.setItem("ts_user","");
- }
- profilYaz({tur:N,kullanici:aktifKullanici});
- if(aktifHesap)sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici});
- ayarlarMenusu.classList.remove("aktif");
- if(ayarKaynakMenusu==="ana"){
-  anaEkranSenkronize();
-  anaGirisEkrani.classList.add("aktif");
- }else{
-  durdurMenusu.classList.add("aktif");
- }
- ayarTurBilgi.textContent=tur+"/"+N+" Tur";
- anaEkranSenkronize();
- yayinAkisiniBagla();
-};
-function oyunuDurdur(){
- if(durdu)return;durdu=true;durmaAni=Date.now();
- durdurBtn.innerHTML=iconPlay;
- ayarlariYenile();
- durdurMenusu.classList.add("aktif");ayarlarMenusu.classList.remove("aktif");
-}
-function oyunuDevam(){
- if(!durdu)return;const fark=Date.now()-durmaAni;durdu=false;
- end+=fark;fazT+=fark;
- T.forEach(t=>{if(t.ice)t.ice+=fark;if(t.x2)t.x2+=fark});
- durdurBtn.innerHTML=iconPause;
- durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.remove("aktif");
-}
-function oyunuYeniden(){
- durdu=false;tur=1;gecmis=[];ertele=[];Q=[];K=null;
- Object.keys(takipPuanSayaclari).forEach(k=>delete takipPuanSayaclari[k]);
- T.forEach(t=>t.top=t.cup=0);sifirla();
- faz="say";fazT=Date.now()+3500;msg="Takımının adını yaz!";
- durdurBtn.innerHTML=iconPause;
- durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.remove("aktif");
-}
-durdurBtn.onclick=()=>durdu?oyunuDevam():oyunuDurdur();
-document.getElementById("menu-devam").onclick=oyunuDevam;
-document.getElementById("menu-yeniden").onclick=oyunuYeniden;
-document.getElementById("menu-anamenu").onclick=()=>{
- localStorage.setItem("ts_tur",String(N));
- if(aktifKullanici)localStorage.setItem("ts_user",aktifKullanici);
- if(aktifHesap){
-  localStorage.setItem("ts_aktif_hesap",JSON.stringify(aktifHesap));
-  sunucuHesapIstegi("/api/profil-kaydet",{tur:N,kullanici:aktifKullanici||aktifHesap.ad});
- }
- profilYaz({tur:N,kullanici:aktifKullanici||(aktifHesap?aktifHesap.ad:"")});
- if(!durdu){durdu=true;durmaAni=Date.now();durdurBtn.innerHTML=iconPlay}
- durdurMenusu.classList.remove("aktif");
- ayarlarMenusu.classList.remove("aktif");
- if(location.protocol.startsWith("http")){
-  location.replace("/");
-  return;
- }
- anaEkranSenkronize();
- anaGirisEkrani.classList.add("aktif");
-};
-document.getElementById("menu-ayarlar").onclick=()=>{ayarKaynakMenusu="durdur";ayarlariYenile();durdurMenusu.classList.remove("aktif");ayarlarMenusu.classList.add("aktif")};
-anaEkranSenkronize();
-const authDurumParam=params.get("auth");
-const authSaglayiciParam=params.get("provider");
-if(authDurumParam==="hata"){
- anaGirisDurum.textContent=`${authSaglayiciParam||"Platform"} girişi tamamlanamadı.`;
-}
-if(location.hostname&&location.protocol.startsWith("http")){
- const basliklar=oturumToken?{"x-oturum-token":oturumToken}:{};
- fetch("/api/oturum",{headers:basliklar,credentials:"same-origin"}).then(r=>r.json()).then(d=>{
-  if(d&&d.ok&&d.hesap){
-   hesapVerileriniUygula(d.hesap,d.profil);
-   if(authDurumParam==="ok"&&history.replaceState){
-    history.replaceState(null,"","/");
-   }
-   anaGirisDurum.textContent=`${d.hesap.saglayici} oturumu aktif.`;
-  }
- }).catch(()=>{});
-}
-function on(e){
- try{
-  if(!e||!e.type)return;
-  const hamKullanici=kanalAdiTemizle(e.user||e.name||"izleyici")||"izleyici";
-  const u=user(hamKullanici);u.seen=Date.now();
-  if(faz!="oyun"&&e.type!="chat"){if(ertele.length<200)ertele.push({...e,user:hamKullanici});return}
-  if(e.type=="puan"){if(u.t)add(u.t,Number(e.n)||0);return}
-  if(e.type=="chat"){
-   const w=norm(String(e.text||""));
-   const n=T.find(t=>norm(t.k)==w||t.al.split(" ").includes(w));
-   if(n){u.t=n;msg=(e.name||hamKullanici)+" → "+n.k+" (kayıtlı)";const b=u.bek||[];u.bek=[];b.forEach(on)}
-   return;
-  }
-  if(e.type=="follow"){
-   kart({...e,user:hamKullanici},"TAKİP ETTİ!");
-   takipSesiCal();
-   const kisiAnahtari=norm(hamKullanici)||"izleyici";
-   const mevcutAdet=takipPuanSayaclari[kisiAnahtari]||0;
-   if(mevcutAdet<5){
-    takipPuanSayaclari[kisiAnahtari]=mevcutAdet+1;
-    if(u.t)add(u.t,5);else(u.bek=u.bek||[]).push({type:"puan",user:hamKullanici,n:5});
-   }else{
-    msg=(e.name||hamKullanici)+": takip puan sınırı (5) doldu!";
-   }
-   return;
-  }
-  if(e.type=="gift"&&!u.t){(u.bek=u.bek||[]).push({...e,user:hamKullanici});msg=(e.name||hamKullanici)+": takımını yaz, hediyen bekliyor!";return}
-  const t=u.t;if(!t){if((u.bek=u.bek||[]).length<30)u.bek.push({...e,user:hamKullanici});return}u.jump=Date.now()+1500;
-  if(e.type=="like"){
-   const adet=Math.max(1,Number(e.count)||1);
-   add(t,adet);
-   const once=t.like||0;t.like=once+adet;
-   if(Math.floor(t.like/100)>Math.floor(once/100)){add(t,50);gol={t,z:Date.now()};msg=t.k+" 100 beğeni! +50"}
-  }
-  if(e.type=="share")add(t,20);
-  if(e.type=="gift"){
-   const v=Number(e.coins)||1,n=Math.max(1,Number(e.count)||1),puan=v>=99?200:v>=30?150:v>=10?100:v>=2?50:10;
-   let m="+"+puan*n;add(t,puan*n);
-   const rakiplerListesi=rakipler(t);
-   if(v>=1000){rakiplerListesi.forEach(r=>{cal(t,r,.1);r.ice=Date.now()+10000});m="FIRTINA! Herkes dondu"}
-   else if(v>=499&&rakiplerListesi[0]){const r=rakiplerListesi[0];m="HIRSIZ! "+r.k+" takımından "+cal(t,r,.2)+" puan"}
-   else if(v>=199&&rakiplerListesi[0]){const r=rakiplerListesi[0];m="BUZ! "+r.k+" 15 sn dondu"}
-   if(v>=30)u.big=Date.now()+20000;
-   if(v>=99)kart({...e,user:hamKullanici},t.k+": "+m);
-   if(B.length<20)B.push({x:u.x,y:u.y,t,z:Date.now(),r:v>=30?2:1});
-   msg=(e.name||hamKullanici)+" ("+t.k+") "+m;
-  }
- }catch(err){}
-}
-function efekt(now,s){
- if(gol&&now-gol.z<1800){const k=(now-gol.z)/1800,[x,y]=pos(T.indexOf(gol.t));
-  for(let i=0;i<24;i++){g.fillStyle=i%2?gol.t.a:gol.t.b;const a=i*.262;g.fillRect(x+Math.cos(a)*k*s*(2+i%3),y+Math.sin(a)*k*s*(2+i%3)+k*k*s*2,6,9)}
-  text("GOOOL! "+gol.t.k,W/2,H*.145,H*.034,"#ffe45c")}
- B=B.filter(b=>now-b.z<700);
- B.forEach(b=>{const k=(now-b.z)/700,[x,y]=pos(T.indexOf(b.t));text("⚽",b.x+(x-b.x)*k,b.y+(y-b.y)*k-Math.sin(k*3.14)*s*2,s*.35*b.r)});
- if(!K&&Q.length){K=Q.shift();K.z=now}
- if(!K)return;if(now-K.z>2000){K=null;return}
- const h=H*.058,y=H*.745,x=W*.12,r=h*.42,cx=x+h/2,cy=y+h/2;
- g.fillStyle="#000c";g.fillRect(x,y,W*.76,h);
- g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle="#555";g.fill();g.clip();
- if(K.img&&K.img.complete&&K.img.naturalWidth)g.drawImage(K.img,cx-r,cy-r,r*2,r*2);else text(K.ad[0].toLocaleUpperCase("tr"),cx,cy+r*.35,r);
- g.restore();
- const m=x+h+(W*.76-h)/2,f=(s,yy,boy,col)=>{g.font="900 "+boy+"px system-ui";g.fillStyle=col;g.textAlign="center";g.fillText(s,m,yy,W*.76-h-10)};
- f(K.ad,y+h*.45,h*.34,"#fff");f(K.alt,y+h*.82,h*.28,"#ffe45c")}
-function text(s,x,y,f,col="#fff"){g.font="900 "+f+"px system-ui";g.textAlign="center";g.lineJoin="round";g.lineWidth=f/5;g.strokeStyle="#000";g.strokeText(s,x,y,W*.96);g.fillStyle=col;g.fillText(s,x,y,W*.96)}
-function poly(col,p){g.fillStyle=col;g.beginPath();p.forEach(q=>g.lineTo(...q));g.fill()}
-function frame(){
- try{
-  const now=durdu?durmaAni:Date.now();
-  if(faz=="oyun"&&now>end){const w=lider();sampiyon=w.p?{t:w,p:w.p}:null;if(sampiyon)w.cup++;
-   T.forEach(t=>t.top=(t.top||0)+t.p);gecmis.push(sampiyon?w.k:"-");faz=sampiyon?"sampiyon":"ara";fazT=now+(sampiyon?7000:0)}
-  if(faz!="oyun"&&now>=fazT){
-   if(faz=="sampiyon"||faz=="ara"){if(tur>=N){faz="final";fazT=now+15000}else{faz="say";tur++;fazT=now+5500;sifirla()}}
-   else if(faz=="final"){faz="say";tur=1;gecmis=[];T.forEach(t=>t.top=t.cup=0);sifirla();fazT=now+5500}
-   else{faz="oyun";seri++;Object.values(U).forEach(u=>{u.go=0;u.x=Math.random()*W;u.y=H*.9});end=now+300000;msg=tur+". TUR BAŞLADI!";const b=ertele;ertele=[];b.forEach(on)}}
-  g.drawImage(bg,0,0,W,H);
-  if(faz=="oyun")Object.values(U).forEach(u=>{if(!u.t||u.tk==seri||now-u.seen>240000)return;u.go=u.go||now;if(now-u.go>1000){u.tk=seri;add(u.t,5)}});
-  const s=Math.min(W*.2,H*.072),lead=lider();
-  const left=faz=="oyun"?Math.max(0,Math.ceil((end-now)/1000)):300;
-  text(tur+"/"+N+" TUR  ⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0"),W/2,H*.05,H*.035);
-  text(msg,W/2,H*.1,H*.022,"#ffe45c");
-  T.forEach((t,i)=>{let[x,y]=pos(i);if(B.some(b=>b.t==t&&now-b.z>550))x+=Math.sin(now/20)*5;const h=s/2,d=s*.22;
-   if(t==lead&&t.p){g.strokeStyle="#ffe45c";g.lineWidth=5;g.beginPath();g.ellipse(x,y+h,s*.9,s*.35,0,0,7);g.stroke()}
-   g.fillStyle="#0005";g.beginPath();g.ellipse(x+d,y+h,s*.7,s*.18,0,0,7);g.fill();
-   poly(t.b,[[x-h,y-h],[x-h+d,y-h-d],[x+h+d,y-h-d],[x+h,y-h]]);
-   poly(t.b,[[x+h,y-h],[x+h+d,y-h-d],[x+h+d,y+h-d],[x+h,y+h]]);
-   poly("#fff4",[[x-h,y-h],[x-h+d,y-h-d],[x+h+d,y-h-d],[x+h,y-h]]);
-   poly("#0006",[[x+h,y-h],[x+h+d,y-h-d],[x+h+d,y+h-d],[x+h,y+h]]);
-   g.fillStyle=t.a;g.fillRect(x-h,y-h,s,s);g.fillStyle=t.b;g.fillRect(x-h,y-h,s/3,s);g.fillRect(x+h-s/3,y-h,s/3,s);
-   if(now<t.ice){g.fillStyle="#9fe8ffcc";g.fillRect(x-h,y-h,s,s)}
-   if(t.logo){const m=s*.8/Math.max(t.logo.width,t.logo.height),lw=t.logo.width*m,lh=t.logo.height*m;g.drawImage(t.logo,x-lw/2,y-s*.1-lh/2,lw,lh);text(t.k,x,y+s*.48,s*.24)}else text(t.k,x,y+s*.12,s*.32);
-   if(t.cup)text("🏆"+t.cup,x,y+h-3,s*.22)});
-  Object.entries(U).filter(([,u])=>u.t&&faz=="oyun").sort((a,b)=>b[1].seen-a[1].seen).filter((v,i,a)=>a.slice(0,i).filter(w=>w[1].t==v[1].t).length<4).forEach(([n,u])=>{if(!u.t)return;if(now-u.seen>240000)return;
-   const[x,y]=pos(T.indexOf(u.t));let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%997;
-   u.x+=(x+(h%100/100-.5)*s*1.6-u.x)*.08;u.y+=(y+s*.75+(h%7)*3-u.y)*.08;
-   const r=s*(now<u.big?.28:.16),j=now<u.jump?Math.abs(Math.sin(now/120))*r*2:0;
-   const fx=u.x-r/2,fy=u.y-r-j;g.fillStyle=u.t.b;g.fillRect(fx-r*.3,fy,r*1.6,r*.5);g.fillRect(fx,fy,r,r*1.4);g.fillStyle=u.t.a;g.fillRect(fx+r/3,fy,r/3,r*1.4);g.strokeStyle="#000a";g.lineWidth=1;g.strokeRect(fx,fy,r,r*1.4);
-   g.fillStyle="#f1c27d";g.beginPath();g.arc(u.x,u.y-r*1.5-j,r*.6,0,7);g.fill();
-   text(n.slice(0,10),u.x,u.y-r*2.4-j,Math.max(9,r*.8))});
-  T.forEach((t,i)=>{const[x,y]=pos(i),v=(now<t.ice?"❄ ":"")+t.p+(now<t.x2?" ×2":""),yy=y-s/2-s*.22-3;
-   g.font="900 "+s*.32+"px system-ui";const w=g.measureText(v).width+10;g.fillStyle="#000c";g.fillRect(x-w/2,yy-s*.29,w,s*.38);text(v,x,yy,s*.32)});
-  ["Önce takımını yaz, sonra hediye at!","Hediyeler: +10 +50 +100 +150 +200","Katıl +5 | Takip +5 | 100 beğeni = GOL +50 | Büyük hediye"].forEach((l,i)=>text(l,W/2,H*(.84+.033*i),H*.019));
-  efekt(now,s);
-  if(faz=="say"){g.fillStyle="#000b";g.fillRect(0,0,W,H);const k=Math.ceil((fazT-now)/1000);
-   text(tur==N&&N>1?"FİNAL TURU":tur+". TUR BAŞLIYOR",W/2,H*.34,H*.04,"#ffe45c");text(k>3?"Hazır ol!":String(Math.max(1,k)),W/2,H*.52,k>3?H*.06:H*.16);text("Takımını yaz!",W/2,H*.66,H*.028)}
-  if(faz=="final"){g.fillStyle="#000d";g.fillRect(0,0,W,H);g.fillStyle="#ffd500";g.fillRect(W*.06-4,H*.13-4,W*.88+8,H*.7+8);g.fillStyle="#0b1240";g.fillRect(W*.06,H*.13,W*.88,H*.7);
-   text("🏁 TURNUVA SONUCU",W/2,H*.19,H*.033,"#ffe45c");
-   gecmis.forEach((k,i)=>text((i+1)+". Tur şampiyonu: "+k,W/2,H*(.245+.035*i),H*.022));
-   const l=sirala().slice(0,5);text(l.length?"SIRALAMA":"Puan alan takım yok",W/2,H*.45,H*.028,"#ffe45c");
-   l.forEach((t,i)=>{const y=H*(.51+.065*i);g.fillStyle=i?"#ffffff1a":"#ffd50055";g.fillRect(W*.1,y-H*.038,W*.8,H*.056);
-    text(["🥇","🥈","🥉","4.","5."][i]+" "+t.k+"  🏆"+t.cup+"  ort. "+Math.round(t.top/N),W/2,y,H*.025)})}
-  if(faz=="sampiyon"){const t=sampiyon.t,k=1-(fazT-now)/7000,b=Math.min(1,k*6);g.fillStyle="#000c";g.fillRect(0,0,W,H);
-   for(let i=0;i<90;i++){g.fillStyle=["#ffd500",t.a,t.b,"#fff"][i%4];g.fillRect((i*83.7)%W+Math.sin(now/200+i)*8,(i*47.3+now*(.08+i%5*.03))%H,7,11)}
-   g.save();g.translate(W/2,H*.47);g.scale(b,b);const w=W*.8,h=H*.5;g.fillStyle="#ffd500";g.fillRect(-w/2-5,-h/2-5,w+10,h+10);g.fillStyle="#0b1240";g.fillRect(-w/2,-h/2,w,h);
-   text("🏆 ŞAMPİYON 🏆",0,-h*.37,H*.035,"#ffe45c");const m=w*.42;
-   g.fillStyle=t.a;g.fillRect(-m/2,-h*.25,m,m);g.fillStyle=t.b;g.fillRect(-m/2,-h*.25,m/3,m);g.fillRect(m/6,-h*.25,m/3,m);
-   if(t.logo){const o=m*.85/Math.max(t.logo.width,t.logo.height);g.drawImage(t.logo,-t.logo.width*o/2,-h*.25+m/2-t.logo.height*o/2,t.logo.width*o,t.logo.height*o)}
-   text(t.k,0,h*.26,H*.055);text(sampiyon.p+" puan • "+t.cup+". kupa",0,h*.38,H*.026,"#ffe45c");g.restore()}
-  text("@ardabeyy16 Takım Savaşları • Takip et",W/2,H*.965,H*.02,"#ffd500");
- }catch(e){}
-}
-let son=0;(function dongu(z){try{requestAnimationFrame(dongu);if(z-son>=32){son=z;frame()}}catch(e){}})(100);
-let olayAkisi=null;
-function yayinAkisiniBagla(){
- try{
-  if(olayAkisi){try{olayAkisi.close()}catch(e){}}
-  const girilen=kanalAdiTemizle(aktifKullanici||(aktifHesap?aktifHesap.ad:""));
-  const hedef=demoModuAktif?"demo":(girilen&&girilen.toLowerCase()!=="demo"?girilen.toLowerCase():"");
-  if(!hedef){olayAkisi=null;return}
-  olayAkisi=new EventSource("/olaylar?kanal="+encodeURIComponent(hedef));
-  olayAkisi.onmessage=m=>{try{nabiz=Date.now();const e=JSON.parse(m.data);if(e.type!="nabiz")on(e)}catch(err){}};
-  olayAkisi.onerror=()=>{};
- }catch(e){}
-}
-yayinAkisiniBagla();
-window.addEventListener("error",()=>true);
-window.addEventListener("unhandledrejection",e=>{try{e.preventDefault()}catch(err){}});
-</script></html>
+      <button id="ana-baslat-btn" class="menu-btn ana" type="button">Başlat</button>
+
+      <button id="yayin-baslat-btn" class="menu-btn" type="button" style="background:#fe2c55;color:#fff;border:none;box-shadow:0 3px 10px rgba(254,44,85,.35);display:inline-flex;align-items:center;justify-content:center;gap:7px">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex-shrink:0">
+          <circle cx="12" cy="12" r="2.7" fill="currentColor"/>
+          <path d="M8.6 8.6a4.8 4.8 0 0 0 0 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+        <span>Yayın Başlat</span>
+      </button>
+
+      <div id="ana-giris-durum" class="giris-durum"></div>
+
+      <div class="menu-imza">
+        <div class="menu-kullanici">@ardabeyy16</div>
+        <a class="menu-takip-btn" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener noreferrer">+ Takip et</a>
+        <div class="menu-oyun-adi">@ardabeyy16 Takım Savaşları</div>
+      </div>
+      <div class="menu-oyun-adi">Bu site @ardabeyy16 tarafından yapıldı 💚🤍</div>
+    </div>
+  </div>
+
+  <div id="durdur-menusu" class="menu-katman">
+    <div class="menu-kutu">
+      <div class="menu-baslik">Oyun Durduruldu</div>
+      <button id="menu-devam" class="menu-btn ana" type="button">Devam et</button>
+      <button id="menu-yeniden" class="menu-btn" type="button">Yeniden başlat</button>
+      <button id="menu-anamenu" class="menu-btn" type="button">Ana menü</button>
+      <button id="menu-ayarlar" class="menu-btn" type="button">Ayarlar</button>
+      <div class="menu-imza">
+        <div class="menu-kullanici">@ardabeyy16</div>
+        <a class="menu-takip-btn" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener noreferrer">+ Takip et</a>
+        <div class="menu-oyun-adi">@ardabeyy16 Takım Savaşları</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ayarlar-menusu" class="menu-katman">
+    <div class="menu-kutu">
+      <div class="menu-baslik">Ayarlar</div>
+      <div id="hesap-kutusu" class="login-rozet" style="display:none">
+        <span id="hesap-bilgi"></span>
+        <button id="hesap-cikis" class="cikis-mini" type="button">Çıkış</button>
+      </div>
+      <div id="giris-butonlari" style="display:flex;flex-direction:column;gap:7px">
+        <button id="giris-google" class="login-btn" type="button">Google ile Giriş Yap</button>
+        <button id="giris-tiktok" class="login-btn" type="button">TikTok ile Giriş Yap</button>
+        <button id="giris-facebook" class="login-btn" type="button">Facebook ile Giriş Yap</button>
+      </div>
+      <input id="giris-ad-input" class="login-input" type="text" placeholder="Yayın kullanıcı adın (örn. Maymun Kral 16)" maxlength="32">
+      <div class="ayar-satir">
+        <span>Tur Sayısı</span>
+        <select id="ayar-tur-sec" style="background:#0b1240;color:#ffe45c;border:1px solid rgba(255,213,0,.4);border-radius:8px;padding:4px 8px;font-weight:800">
+          <option value="1">1 Tur</option>
+          <option value="3">3 Tur</option>
+          <option value="5">5 Tur</option>
+        </select>
+      </div>
+      <div class="ayar-satir">
+        <span>Mevcut Tur</span>
+        <span id="ayar-tur-bilgi" style="color:#ffe45c">1/1</span>
+      </div>
+      <div class="ayar-satir">
+        <span>Müzik</span>
+        <button id="ayar-muzik-btn" class="cikis-mini" type="button" style="background:#0a8a3a;padding:5px 10px">Açık</button>
+      </div>
+      <div class="ayar-satir">
+        <span>Ses Efektleri</span>
+        <button id="ayar-ses-btn" class="cikis-mini" type="button" style="background:#0a8a3a;padding:5px 10px">Açık</button>
+      </div>
+      <button id="ayar-kaydet" class="menu-btn ana" type="button">Kaydet ve Geri</button>
+    </div>
+  </div>
+
+  <canvas></canvas>
+
+  <script>
+    // Takım listesi ve başlangıç puan/efekt durumları
+    const T = [
+      ["FB", "#ffd500", "#06205c", "fener fenerbahce"],
+      ["GS", "#fdb912", "#a90432", "cimbom galatasaray"],
+      ["BJK", "#fff", "#111", "besiktas"],
+      ["TS", "#7a1530", "#55b5e5", "trabzon trabzonspor"],
+      ["AS", "#0a8a3a", "#d71920", "amed amedspor"],
+      ["BS", "#fff", "#078a3c", "bursa bursaspor"],
+      ["SAM", "#fff", "#d71920", "samsun samsunspor"],
+      ["ANK", "#ffd200", "#14245c", "ankara ankaragucu"],
+      ["KAY", "#ffd500", "#d71920", "kayseri kayserispor"],
+      ["SİV", "#fff", "#d71920", "sivas sivasspor"],
+      ["İBFK", "#f26522", "#0b2a55", "basaksehir ibfk"],
+      ["GÖZ", "#ffd500", "#d71920", "goztepe goz"],
+      ["KON", "#fff", "#008a45", "konya konyaspor"]
+    ].map(([k, a, b, al]) => ({ k, a, b, al, p: 0, cup: 0, x2: 0, ice: 0, like: 0, top: 0 }));
+
+    T.forEach(t => {
+      const i = new Image();
+      i.onload = () => { t.logo = i; };
+      i.src = "/logo/" + t.k.replace("İ", "I").replace("Ö", "O");
+    });
+
+    const norm = s => String(s || "")
+      .toLocaleLowerCase("tr")
+      .replace(/ı/g, "i").replace(/ç/g, "c").replace(/ş/g, "s")
+      .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o")
+      .trim();
+
+    // Girilen kullanıcı adını güvenli kanal anahtarına dönüştürür (hiçbir şekilde varsayılan başka kanala yönlendirmez)
+    function kanalAnahtariTemizle(ad) {
+      if (!ad) return "";
+      return norm(String(ad).replace(/^@+/, "")).replace(/[^a-z0-9._-]/g, "");
+    }
+
+    const c = document.querySelector("canvas");
+    const g = c.getContext("2d");
+    const bg = document.createElement("canvas");
+    let W = 360, H = 640;
+
+    function size() {
+      W = Math.max(280, Math.min(window.innerWidth || 360, (window.innerHeight || 640) * 9 / 16));
+      H = Math.max(400, window.innerHeight || 640);
+      const d = Math.min(window.devicePixelRatio || 1, 1.5);
+      for (const k of [c, bg]) {
+        k.width = W * d;
+        k.height = H * d;
+        k.getContext("2d").setTransform(d, 0, 0, d, 0, 0);
+      }
+      c.style.width = W + "px";
+      c.style.height = H + "px";
+      const b = bg.getContext("2d");
+      const dolu = (col, x, y, w, h) => { b.fillStyle = col; b.fillRect(x, y, w, h); };
+      let l = b.createLinearGradient(0, 0, 0, H);
+      l.addColorStop(0, "#050a24");
+      l.addColorStop(0.13, "#1b2a5c");
+      l.addColorStop(1, "#070d2a");
+      dolu(l, 0, 0, W, H);
+      const renk = ["#ffd500", "#e0243a", "#fff", "#55b5e5", "#0a8a3a", "#f26522"];
+      for (let i = 0; i < 700; i++) dolu(renk[i % 6] + "88", (i * 97.3) % W, H * 0.065 + (i * 53.7) % (H * 0.06), 3, 3);
+      for (const x of [W * 0.06, W * 0.94]) {
+        const p = b.createRadialGradient(x, H * 0.02, 0, x, H * 0.02, W * 0.45);
+        p.addColorStop(0, "#fffc");
+        p.addColorStop(0.12, "#cfe0ff55");
+        p.addColorStop(1, "#0000");
+        dolu(p, 0, 0, W, H * 0.4);
+      }
+      for (let i = 0; i < 10; i++) dolu(i % 2 ? "#1f7f45" : "#19703c", W * 0.02, H * (0.125 + 0.0705 * i), W * 0.96, H * 0.0705 + 1);
+      b.strokeStyle = "#fff5";
+      b.lineWidth = 2;
+      b.strokeRect(W * 0.04, H * 0.13, W * 0.92, H * 0.69);
+      b.beginPath(); b.moveTo(W * 0.04, H * 0.475); b.lineTo(W * 0.96, H * 0.475); b.stroke();
+      b.beginPath(); b.arc(W / 2, H * 0.475, W * 0.17, 0, Math.PI * 2); b.stroke();
+      b.strokeRect(W * 0.28, H * 0.13, W * 0.44, H * 0.045);
+      b.strokeRect(W * 0.28, H * 0.775, W * 0.44, H * 0.045);
+      l = b.createRadialGradient(W / 2, H * 0.45, W * 0.2, W / 2, H * 0.45, H * 0.6);
+      l.addColorStop(0, "#0000");
+      l.addColorStop(1, "#0009");
+      dolu(l, 0, 0, W, H);
+    }
+    size();
+    window.addEventListener("resize", size);
+
+    let U = {}, msg = "Takımının adını yaz!", end = Date.now() + 300000;
+    let durdu = false, durmaAni = 0;
+    let muzikAcik = localStorage.getItem("ts_muzik") !== "0";
+    let sesEfektiAcik = localStorage.getItem("ts_ses_efekti") !== "0";
+    let takipSesAudio = null;
+    const takipPuanSayaclari = {};
+
+    function takipSesiCal() {
+      if (durdu || !sesEfektiAcik) return;
+      try {
+        if (takipSesAudio) {
+          try { takipSesAudio.pause(); takipSesAudio.currentTime = 0; } catch (e) {}
+        }
+        const adaylar = ["/sesler/takip.mp3", "/sesler/takip.ogg", "/sesler/takip.wav", "/sesler/takip.m4a"];
+        let idx = 0;
+        const dene = () => {
+          if (idx >= adaylar.length) return;
+          try {
+            const ses = new Audio(adaylar[idx++]);
+            ses.volume = 0.85;
+            takipSesAudio = ses;
+            ses.onerror = () => dene();
+            ses.play().catch(() => {});
+          } catch (e) {}
+        };
+        dene();
+      } catch (e) {}
+    }
+
+    const pos = i => [W * (i === 12 ? 0.5 : 0.18 + 0.32 * (i % 3)), H * (0.185 + 0.13 * Math.floor(i / 3))];
+    const lider = () => [...T].sort((x, y) => y.p - x.p)[0];
+    function add(t, n) {
+      if (!t || Date.now() < t.ice) return;
+      t.p += n * (Date.now() < t.x2 ? 2 : 1);
+    }
+    function user(n) {
+      return U[n] || (U[n] = { x: Math.random() * W, y: H * 0.9, t: null, big: 0, jump: 0, seen: 0 });
+    }
+
+    let Q = [], K = null, B = [], gol = null, nabiz = Date.now();
+    function kart(e, alt) {
+      if (Q.length > 8) return;
+      const k = { ad: (e.name || e.user) + (e.name && e.name !== e.user ? " @" + e.user : ""), alt };
+      if (e.foto) {
+        k.img = new Image();
+        k.img.referrerPolicy = "no-referrer";
+        k.img.src = e.foto;
+      }
+      Q.push(k);
+    }
+    const rakipler = t => T.filter(x => x !== t).sort((x, y) => y.p - x.p);
+    function cal(t, r, o) {
+      const s = Math.floor(r.p * o);
+      r.p -= s;
+      t.p += s;
+      return s;
+    }
+
+    let faz = "say", fazT = Date.now() + 3500, tur = 1, sampiyon = null, ertele = [], gecmis = [], seri = 0;
+    const params = new URLSearchParams(location.search);
+
+    let aktifHesap = null;
+    try { aktifHesap = JSON.parse(localStorage.getItem("ts_aktif_hesap") || "null"); } catch (e) { aktifHesap = null; }
+
+    function hesapAnahtari() {
+      return aktifHesap ? `ts_profil_${aktifHesap.saglayici}_${aktifHesap.ad}` : "ts_misafir";
+    }
+    function profilOku() {
+      try { return JSON.parse(localStorage.getItem(hesapAnahtari()) || "{}"); } catch (e) { return {}; }
+    }
+    function profilYaz(veri) {
+      try {
+        const mevcut = profilOku();
+        localStorage.setItem(hesapAnahtari(), JSON.stringify({ ...mevcut, ...veri }));
+      } catch (e) {}
+    }
+
+    const savedTur = +profilOku().tur || +localStorage.getItem("ts_tur");
+    let N = [1, 3, 5].includes(+params.get("tur")) ? +params.get("tur") : ([1, 3, 5].includes(savedTur) ? savedTur : 1);
+    let aktifKullanici = kanalAnahtariTemizle(
+      params.get("user") || params.get("ad") || params.get("kullanici") || profilOku().kullanici || localStorage.getItem("ts_user") || ""
+    );
+    let demoModuAktif = params.get("demo") === "1" || aktifKullanici === "demo";
+    let authModu = "giris";
+    let oturumToken = localStorage.getItem("ts_oturum_token") || "";
+
+    const sirala = () => T.filter(t => t.top).sort((a, b) => b.cup - a.cup || b.top - a.top);
+    function sifirla() {
+      T.forEach(t => { t.p = 0; t.x2 = 0; t.ice = 0; t.like = 0; });
+      B = [];
+      gol = null;
+    }
+
+    const durdurBtn = document.getElementById("durdur-btn");
+    const durdurMenusu = document.getElementById("durdur-menusu");
+    const ayarlarMenusu = document.getElementById("ayarlar-menusu");
+    const anaGirisEkrani = document.getElementById("ana-giris-ekrani");
+    const anaTurSec = document.getElementById("ana-tur-sec");
+    const authKullanici = document.getElementById("auth-kullanici");
+    const authSifre = document.getElementById("auth-sifre");
+    const authGonder = document.getElementById("auth-gonder");
+    const sekmeGiris = document.getElementById("sekme-giris");
+    const sekmeKayit = document.getElementById("sekme-kayit");
+    const anaGirisDurum = document.getElementById("ana-giris-durum");
+    const anaHesapOzet = document.getElementById("ana-hesap-ozet");
+    const anaHesapMetin = document.getElementById("ana-hesap-metin");
+    const kimlikFormAlani = document.getElementById("kimlik-form-alani");
+    const ayarTurBilgi = document.getElementById("ayar-tur-bilgi");
+    const ayarTurSec = document.getElementById("ayar-tur-sec");
+    const girisAdInput = document.getElementById("giris-ad-input");
+    const hesapKutusu = document.getElementById("hesap-kutusu");
+    const hesapBilgi = document.getElementById("hesap-bilgi");
+    const girisButonlari = document.getElementById("giris-butonlari");
+    const ayarMuzikBtn = document.getElementById("ayar-muzik-btn");
+    const ayarSesBtn = document.getElementById("ayar-ses-btn");
+
+    let ayarKaynakMenusu = "durdur";
+    const iconPause = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Duraklat</span>';
+    const iconPlay = '<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg><span>Devam et</span>';
+
+    function sesButonlariniGuncelle() {
+      ayarMuzikBtn.textContent = muzikAcik ? "Açık" : "Kapalı";
+      ayarMuzikBtn.style.background = muzikAcik ? "#0a8a3a" : "#fe2c55";
+      ayarSesBtn.textContent = sesEfektiAcik ? "Açık" : "Kapalı";
+      ayarSesBtn.style.background = sesEfektiAcik ? "#0a8a3a" : "#fe2c55";
+      if (!muzikAcik && takipSesAudio) {
+        try { takipSesAudio.pause(); } catch (e) {}
+      }
+    }
+
+    ayarMuzikBtn.onclick = () => {
+      muzikAcik = !muzikAcik;
+      localStorage.setItem("ts_muzik", muzikAcik ? "1" : "0");
+      profilYaz({ muzik: muzikAcik });
+      sesButonlariniGuncelle();
+    };
+    ayarSesBtn.onclick = () => {
+      sesEfektiAcik = !sesEfektiAcik;
+      localStorage.setItem("ts_ses_efekti", sesEfektiAcik ? "1" : "0");
+      profilYaz({ sesEfekti: sesEfektiAcik });
+      sesButonlariniGuncelle();
+    };
+
+    function anaEkranSenkronize() {
+      anaTurSec.value = String(N);
+      authKullanici.value = aktifKullanici || (aktifHesap ? kanalAnahtariTemizle(aktifHesap.ad) : "");
+      if (aktifHesap) {
+        anaHesapOzet.style.display = "flex";
+        anaHesapMetin.textContent = `${aktifHesap.saglayici}: ${aktifHesap.ad}`;
+        kimlikFormAlani.style.display = "none";
+      } else {
+        anaHesapOzet.style.display = "none";
+        kimlikFormAlani.style.display = "flex";
+      }
+    }
+
+    function ayarlariYenile() {
+      const p = profilOku();
+      if (typeof p.muzik === "boolean") { muzikAcik = p.muzik; localStorage.setItem("ts_muzik", muzikAcik ? "1" : "0"); }
+      if (typeof p.sesEfekti === "boolean") { sesEfektiAcik = p.sesEfekti; localStorage.setItem("ts_ses_efekti", sesEfektiAcik ? "1" : "0"); }
+      ayarTurSec.value = String(N);
+      ayarTurBilgi.textContent = tur + "/" + N + " Tur";
+      girisAdInput.value = aktifKullanici || kanalAnahtariTemizle(p.kullanici) || (aktifHesap ? kanalAnahtariTemizle(aktifHesap.ad) : "");
+      if (aktifHesap) {
+        hesapKutusu.style.display = "flex";
+        hesapBilgi.textContent = `${aktifHesap.saglayici}: ${aktifHesap.ad}`;
+        girisButonlari.style.display = "none";
+      } else {
+        hesapKutusu.style.display = "none";
+        girisButonlari.style.display = "flex";
+      }
+      sesButonlariniGuncelle();
+      anaEkranSenkronize();
+    }
+
+    function hesapVerileriniUygula(hesap, veri) {
+      aktifHesap = hesap;
+      demoModuAktif = false;
+      localStorage.setItem("ts_aktif_hesap", JSON.stringify(aktifHesap));
+      const turDegeri = veri && [1, 3, 5].includes(+veri.tur) ? +veri.tur : +profilOku().tur;
+      if ([1, 3, 5].includes(turDegeri)) {
+        N = turDegeri;
+        localStorage.setItem("ts_tur", String(N));
+      }
+      const adDegeri = kanalAnahtariTemizle((veri && veri.kullanici) || profilOku().kullanici || (hesap && hesap.ad) || "");
+      aktifKullanici = adDegeri;
+      localStorage.setItem("ts_user", aktifKullanici);
+      profilYaz({ tur: N, kullanici: aktifKullanici });
+      ayarlariYenile();
+      yayinAkisiniBagla();
+    }
+
+    async function sunucuHesapIstegi(endpoint, govde) {
+      if (!location.hostname || !location.protocol.startsWith("http")) return null;
+      try {
+        const r = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-oturum-token": oturumToken },
+          body: JSON.stringify(govde || {})
+        });
+        return await r.json();
+      } catch (e) { return null; }
+    }
+
+    async function saglayiciIleGir(saglayici) {
+      const yolMap = { Google: "/auth/google", TikTok: "/auth/tiktok", Facebook: "/auth/facebook" };
+      const hedefYol = yolMap[saglayici];
+      const girilen = kanalAnahtariTemizle(authKullanici.value || girisAdInput.value || aktifKullanici || "");
+      if (hedefYol && location.protocol.startsWith("http")) {
+        const ek = girilen ? `?kanal=${encodeURIComponent(girilen)}` : "";
+        anaGirisDurum.textContent = `${saglayici} girişine yönlendiriliyor...`;
+        location.href = hedefYol + ek;
+        return;
+      }
+      if (!girilen) {
+        anaGirisDurum.textContent = `${saglayici} için kullanıcı adı girin.`;
+        return;
+      }
+      hesapVerileriniUygula({ saglayici, ad: girilen }, { tur: N, kullanici: girilen });
+      anaGirisDurum.textContent = `${saglayici} ile giriş yapıldı (${girilen}).`;
+    }
+
+    sekmeGiris.onclick = () => {
+      authModu = "giris";
+      sekmeGiris.classList.add("aktif");
+      sekmeKayit.classList.remove("aktif");
+      authGonder.textContent = "Giriş Yap";
+      anaGirisDurum.textContent = "";
+    };
+
+    sekmeKayit.onclick = () => {
+      authModu = "kayit";
+      sekmeKayit.classList.add("aktif");
+      sekmeGiris.classList.remove("aktif");
+      authGonder.textContent = "Kayıt Ol";
+      anaGirisDurum.textContent = "";
+    };
+
+    authGonder.onclick = async () => {
+      const ad = kanalAnahtariTemizle(authKullanici.value);
+      const sifre = authSifre.value || "";
+      if (!ad) { anaGirisDurum.textContent = "Lütfen kullanıcı adı gir."; return; }
+      if (sifre.length < 4) { anaGirisDurum.textContent = "Şifre en az 4 karakter olmalı."; return; }
+      anaGirisDurum.textContent = authModu === "kayit" ? "Kayıt oluşturuluyor..." : "Giriş kontrol ediliyor...";
+      const sunucuYanit = await sunucuHesapIstegi(authModu === "kayit" ? "/api/kayit" : "/api/giris", { kullaniciAdi: ad, sifre, tur: N });
+      if (sunucuYanit && sunucuYanit.ok) {
+        if (sunucuYanit.token) { oturumToken = sunucuYanit.token; localStorage.setItem("ts_oturum_token", oturumToken); }
+        hesapVerileriniUygula(sunucuYanit.hesap, sunucuYanit.profil);
+        authSifre.value = "";
+        anaGirisDurum.textContent = authModu === "kayit" ? "Kayıt tamamlandı!" : "Giriş başarılı!";
+        return;
+      }
+      if (sunucuYanit && !sunucuYanit.ok) {
+        anaGirisDurum.textContent = sunucuYanit.hata || "İşlem başarısız oldu.";
+        return;
+      }
+      const yerelHesaplar = JSON.parse(localStorage.getItem("ts_yerel_hesaplar") || "{}");
+      if (authModu === "kayit") {
+        if (yerelHesaplar[ad]) { anaGirisDurum.textContent = "Bu kullanıcı adı zaten kayıtlı."; return; }
+        yerelHesaplar[ad] = { ad, sifre, profil: { tur: N, kullanici: ad } };
+        localStorage.setItem("ts_yerel_hesaplar", JSON.stringify(yerelHesaplar));
+        hesapVerileriniUygula({ saglayici: "Hesap", ad }, { tur: N, kullanici: ad });
+        authSifre.value = "";
+        anaGirisDurum.textContent = "Kayıt olundu!";
+      } else {
+        const kayit = yerelHesaplar[ad];
+        if (!kayit || kayit.sifre !== sifre) { anaGirisDurum.textContent = "Kullanıcı adı veya şifre hatalı."; return; }
+        hesapVerileriniUygula({ saglayici: "Hesap", ad: kayit.ad }, kayit.profil);
+        authSifre.value = "";
+        anaGirisDurum.textContent = "Giriş yapıldı!";
+      }
+    };
+
+    document.getElementById("hizli-google").onclick = () => saglayiciIleGir("Google");
+    document.getElementById("hizli-tiktok").onclick = () => saglayiciIleGir("TikTok");
+    document.getElementById("hizli-facebook").onclick = () => saglayiciIleGir("Facebook");
+
+    document.getElementById("hizli-demo").onclick = () => {
+      demoModuAktif = true;
+      aktifKullanici = "demo";
+      localStorage.setItem("ts_user", "demo");
+      const yeniTur = +anaTurSec.value;
+      if ([1, 3, 5].includes(yeniTur)) { N = yeniTur; localStorage.setItem("ts_tur", String(N)); }
+      anaGirisDurum.textContent = "Demo modu seçildi.";
+      anaGirisEkrani.classList.remove("aktif");
+      oyunuYeniden();
+      yayinAkisiniBagla();
+    };
+
+    document.getElementById("yayin-baslat-btn").onclick = () => {
+      const webUrl = "https://www.tiktok.com/";
+      const appUrl = "tiktok://live";
+      const mobilMi = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+      anaGirisDurum.textContent = "TikTok açılıyor...";
+      if (!mobilMi) {
+        window.open(webUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      let uygulamaAcildi = false;
+      const gizlilikDegisti = () => { if (document.hidden || document.webkitHidden) uygulamaAcildi = true; };
+      document.addEventListener("visibilitychange", gizlilikDegisti, { once: true });
+      const yedekZamanlayici = setTimeout(() => {
+        document.removeEventListener("visibilitychange", gizlilikDegisti);
+        if (!uygulamaAcildi) window.open(webUrl, "_blank", "noopener,noreferrer");
+      }, 900);
+      try {
+        location.href = appUrl;
+      } catch (e) {
+        clearTimeout(yedekZamanlayici);
+        window.open(webUrl, "_blank", "noopener,noreferrer");
+      }
+    };
+
+    function cikisYap() {
+      aktifHesap = null;
+      demoModuAktif = false;
+      aktifKullanici = "";
+      localStorage.removeItem("ts_aktif_hesap");
+      localStorage.removeItem("ts_user");
+      if (oturumToken) {
+        sunucuHesapIstegi("/api/cikis", {});
+        oturumToken = "";
+        localStorage.removeItem("ts_oturum_token");
+      }
+      anaGirisDurum.textContent = "Çıkış yapıldı.";
+      ayarlariYenile();
+      yayinAkisiniBagla();
+    }
+
+    document.getElementById("ana-hesap-cikis").onclick = cikisYap;
+    document.getElementById("hesap-cikis").onclick = cikisYap;
+
+    anaTurSec.onchange = () => {
+      const yeniTur = +anaTurSec.value;
+      if ([1, 3, 5].includes(yeniTur)) {
+        N = yeniTur;
+        localStorage.setItem("ts_tur", String(N));
+        profilYaz({ tur: N });
+        if (aktifHesap) sunucuHesapIstegi("/api/profil-kaydet", { tur: N, kullanici: aktifKullanici });
+      }
+    };
+
+    // Başlat butonuna basıldığında girilen kullanıcı adı doğrudan kanal olarak bağlanır
+    document.getElementById("ana-baslat-btn").onclick = () => {
+      const yeniTur = +anaTurSec.value;
+      if ([1, 3, 5].includes(yeniTur)) {
+        N = yeniTur;
+        localStorage.setItem("ts_tur", String(N));
+      }
+      const hamGirilen = kanalAnahtariTemizle(authKullanici.value || "");
+      if (hamGirilen === "demo") {
+        aktifKullanici = "demo";
+        demoModuAktif = true;
+        localStorage.setItem("ts_user", "demo");
+      } else if (hamGirilen) {
+        aktifKullanici = hamGirilen;
+        demoModuAktif = false;
+        localStorage.setItem("ts_user", aktifKullanici);
+      } else {
+        aktifKullanici = "";
+        demoModuAktif = false;
+        localStorage.removeItem("ts_user");
+      }
+      profilYaz({ tur: N, kullanici: aktifKullanici });
+      if (aktifHesap) sunucuHesapIstegi("/api/profil-kaydet", { tur: N, kullanici: aktifKullanici });
+      anaGirisEkrani.classList.remove("aktif");
+      oyunuYeniden();
+      yayinAkisiniBagla();
+    };
+
+    document.getElementById("ana-ayarlar-btn").onclick = () => {
+      ayarKaynakMenusu = "ana";
+      ayarlariYenile();
+      ayarlarMenusu.classList.add("aktif");
+    };
+
+    document.getElementById("giris-google").onclick = () => saglayiciIleGir("Google");
+    document.getElementById("giris-tiktok").onclick = () => saglayiciIleGir("TikTok");
+    document.getElementById("giris-facebook").onclick = () => saglayiciIleGir("Facebook");
+
+    document.getElementById("ayar-kaydet").onclick = () => {
+      const yeniTur = +ayarTurSec.value;
+      if ([1, 3, 5].includes(yeniTur)) {
+        N = yeniTur;
+        localStorage.setItem("ts_tur", String(N));
+      }
+      const yeniAd = kanalAnahtariTemizle(girisAdInput.value);
+      if (yeniAd === "demo") {
+        aktifKullanici = "demo";
+        demoModuAktif = true;
+        localStorage.setItem("ts_user", "demo");
+      } else if (yeniAd) {
+        aktifKullanici = yeniAd;
+        demoModuAktif = false;
+        localStorage.setItem("ts_user", aktifKullanici);
+      } else {
+        aktifKullanici = "";
+        demoModuAktif = false;
+        localStorage.removeItem("ts_user");
+      }
+      profilYaz({ tur: N, kullanici: aktifKullanici });
+      if (aktifHesap) sunucuHesapIstegi("/api/profil-kaydet", { tur: N, kullanici: aktifKullanici });
+      ayarlarMenusu.classList.remove("aktif");
+      if (ayarKaynakMenusu === "ana") {
+        anaEkranSenkronize();
+        anaGirisEkrani.classList.add("aktif");
+      } else {
+        durdurMenusu.classList.add("aktif");
+      }
+      ayarTurBilgi.textContent = tur + "/" + N + " Tur";
+      yayinAkisiniBagla();
+    };
+
+    function oyunuDurdur() {
+      if (durdu) return;
+      durdu = true;
+      durmaAni = Date.now();
+      durdurBtn.innerHTML = iconPlay;
+      ayarlariYenile();
+      durdurMenusu.classList.add("aktif");
+      ayarlarMenusu.classList.remove("aktif");
+    }
+
+    function oyunuDevam() {
+      if (!durdu) {
+        durdurMenusu.classList.remove("aktif");
+        ayarlarMenusu.classList.remove("aktif");
+        return;
+      }
+      const fark = Date.now() - durmaAni;
+      durdu = false;
+      end += fark;
+      fazT += fark;
+      T.forEach(t => { if (t.ice) t.ice += fark; if (t.x2) t.x2 += fark; });
+      durdurBtn.innerHTML = iconPause;
+      durdurMenusu.classList.remove("aktif");
+      ayarlarMenusu.classList.remove("aktif");
+    }
+
+    function oyunuYeniden() {
+      durdu = false;
+      tur = 1;
+      gecmis = [];
+      ertele = [];
+      Q = [];
+      K = null;
+      U = {};
+      Object.keys(takipPuanSayaclari).forEach(k => delete takipPuanSayaclari[k]);
+      T.forEach(t => { t.top = 0; t.cup = 0; });
+      sifirla();
+      faz = "say";
+      fazT = Date.now() + 3500;
+      msg = "Takımının adını yaz!";
+      durdurBtn.innerHTML = iconPause;
+      durdurMenusu.classList.remove("aktif");
+      ayarlarMenusu.classList.remove("aktif");
+    }
+
+    durdurBtn.onclick = () => (durdu ? oyunuDevam() : oyunuDurdur());
+    document.getElementById("menu-devam").onclick = oyunuDevam;
+    document.getElementById("menu-yeniden").onclick = oyunuYeniden;
+    document.getElementById("menu-anamenu").onclick = () => {
+      localStorage.setItem("ts_tur", String(N));
+      if (aktifKullanici) localStorage.setItem("ts_user", aktifKullanici);
+      profilYaz({ tur: N, kullanici: aktifKullanici });
+      if (!durdu) { durdu = true; durmaAni = Date.now(); durdurBtn.innerHTML = iconPlay; }
+      durdurMenusu.classList.remove("aktif");
+      ayarlarMenusu.classList.remove("aktif");
+      anaEkranSenkronize();
+      anaGirisEkrani.classList.add("aktif");
+    };
+    document.getElementById("menu-ayarlar").onclick = () => {
+      ayarKaynakMenusu = "durdur";
+      ayarlariYenile();
+      durdurMenusu.classList.remove("aktif");
+      ayarlarMenusu.classList.add("aktif");
+    };
+
+    anaEkranSenkronize();
+
+    if (params.get("auth") === "hata") {
+      anaGirisDurum.textContent = `${params.get("provider") || "Platform"} girişi tamamlanamadı.`;
+    }
+    if (location.hostname && location.protocol.startsWith("http")) {
+      const basliklar = oturumToken ? { "x-oturum-token": oturumToken } : {};
+      fetch("/api/oturum", { headers: basliklar, credentials: "same-origin" })
+        .then(r => r.json())
+        .then(d => {
+          if (d && d.ok && d.hesap) {
+            const temizAd = kanalAnahtariTemizle(d.hesap.ad);
+            hesapVerileriniUygula({ ...d.hesap, ad: temizAd || d.hesap.ad }, { ...d.profil, kullanici: aktifKullanici || temizAd });
+            if (params.get("auth") === "ok" && history.replaceState) {
+              history.replaceState(null, "", "/");
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    function on(e) {
+      try {
+        if (!e || !e.type) return;
+        const hamKullanici = kanalAnahtariTemizle(e.user || e.name || "izleyici") || "izleyici";
+        const u = user(hamKullanici);
+        u.seen = Date.now();
+        if (faz !== "oyun" && e.type !== "chat") {
+          if (ertele.length < 200) ertele.push({ ...e, user: hamKullanici });
+          return;
+        }
+        if (e.type === "puan") { if (u.t) add(u.t, Number(e.n) || 0); return; }
+        if (e.type === "chat") {
+          const w = norm(String(e.text || ""));
+          const n = T.find(t => norm(t.k) === w || t.al.split(" ").includes(w));
+          if (n) {
+            u.t = n;
+            msg = (e.name || hamKullanici) + " → " + n.k + " (kayıtlı)";
+            const b = u.bek || [];
+            u.bek = [];
+            b.forEach(on);
+          }
+          return;
+        }
+        if (e.type === "follow") {
+          kart({ ...e, user: hamKullanici }, "TAKİP ETTİ!");
+          takipSesiCal();
+          const kisiAnahtari = norm(hamKullanici) || "izleyici";
+          const mevcutAdet = takipPuanSayaclari[kisiAnahtari] || 0;
+          if (mevcutAdet < 5) {
+            takipPuanSayaclari[kisiAnahtari] = mevcutAdet + 1;
+            if (u.t) add(u.t, 5);
+            else (u.bek = u.bek || []).push({ type: "puan", user: hamKullanici, n: 5 });
+          } else {
+            msg = (e.name || hamKullanici) + ": takip puan sınırı (5) doldu!";
+          }
+          return;
+        }
+        if (e.type === "gift" && !u.t) {
+          (u.bek = u.bek || []).push({ ...e, user: hamKullanici });
+          msg = (e.name || hamKullanici) + ": takımını yaz, hediyen bekliyor!";
+          return;
+        }
+        const t = u.t;
+        if (!t) {
+          if ((u.bek = u.bek || []).length < 30) u.bek.push({ ...e, user: hamKullanici });
+          return;
+        }
+        u.jump = Date.now() + 1500;
+        if (e.type === "like") {
+          const adet = Math.max(1, Number(e.count) || 1);
+          add(t, adet);
+          const once = t.like || 0;
+          t.like = once + adet;
+          if (Math.floor(t.like / 100) > Math.floor(once / 100)) {
+            add(t, 50);
+            gol = { t, z: Date.now() };
+            msg = t.k + " 100 beğeni! +50";
+          }
+        }
+        if (e.type === "share") add(t, 20);
+        if (e.type === "gift") {
+          const v = Number(e.coins) || 1;
+          const n = Math.max(1, Number(e.count) || 1);
+          const puan = v >= 99 ? 200 : v >= 30 ? 150 : v >= 10 ? 100 : v >= 2 ? 50 : 10;
+          let m = "+" + puan * n;
+          add(t, puan * n);
+          const rakiplerListesi = rakipler(t);
+          if (v >= 1000) {
+            rakiplerListesi.forEach(r => { cal(t, r, 0.1); r.ice = Date.now() + 10000; });
+            m = "FIRTINA! Herkes dondu";
+          } else if (v >= 499 && rakiplerListesi[0]) {
+            const r = rakiplerListesi[0];
+            m = "HIRSIZ! " + r.k + " takımından " + cal(t, r, 0.2) + " puan";
+          } else if (v >= 199 && rakiplerListesi[0]) {
+            const r = rakiplerListesi[0];
+            m = "BUZ! " + r.k + " 15 sn dondu";
+          }
+          if (v >= 30) u.big = Date.now() + 20000;
+          if (v >= 99) kart({ ...e, user: hamKullanici }, t.k + ": " + m);
+          if (B.length < 20) B.push({ x: u.x, y: u.y, t, z: Date.now(), r: v >= 30 ? 2 : 1 });
+          msg = (e.name || hamKullanici) + " (" + t.k + ") " + m;
+        }
+      } catch (err) {}
+    }
+
+    function text(s, x, y, f, col = "#fff") {
+      g.font = "900 " + f + "px system-ui";
+      g.textAlign = "center";
+      g.lineJoin = "round";
+      g.lineWidth = Math.max(2, f / 5);
+      g.strokeStyle = "#000";
+      g.strokeText(s, x, y, W * 0.96);
+      g.fillStyle = col;
+      g.fillText(s, x, y, W * 0.96);
+    }
+
+    function poly(col, p) {
+      g.fillStyle = col;
+      g.beginPath();
+      p.forEach((q, idx) => idx === 0 ? g.moveTo(...q) : g.lineTo(...q));
+      g.closePath();
+      g.fill();
+    }
+
+    function efekt(now, s) {
+      if (gol && now - gol.z < 1800) {
+        const k = (now - gol.z) / 1800;
+        const [x, y] = pos(T.indexOf(gol.t));
+        for (let i = 0; i < 24; i++) {
+          g.fillStyle = i % 2 ? gol.t.a : gol.t.b;
+          const a = i * 0.262;
+          g.fillRect(x + Math.cos(a) * k * s * (2 + i % 3), y + Math.sin(a) * k * s * (2 + i % 3) + k * k * s * 2, 6, 9);
+        }
+        text("GOOOL! " + gol.t.k, W / 2, H * 0.145, H * 0.034, "#ffe45c");
+      }
+      B = B.filter(b => now - b.z < 700);
+      B.forEach(b => {
+        const k = (now - b.z) / 700;
+        const [x, y] = pos(T.indexOf(b.t));
+        text("⚽", b.x + (x - b.x) * k, b.y + (y - b.y) * k - Math.sin(k * Math.PI) * s * 2, s * 0.35 * b.r);
+      });
+      if (!K && Q.length) { K = Q.shift(); K.z = now; }
+      if (!K) return;
+      if (now - K.z > 2000) { K = null; return; }
+      const h = H * 0.058, y = H * 0.745, x = W * 0.12, r = h * 0.42, cx = x + h / 2, cy = y + h / 2;
+      g.fillStyle = "#000c";
+      g.fillRect(x, y, W * 0.76, h);
+      g.save();
+      g.beginPath();
+      g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.fillStyle = "#555";
+      g.fill();
+      g.clip();
+      if (K.img && K.img.complete && K.img.naturalWidth) g.drawImage(K.img, cx - r, cy - r, r * 2, r * 2);
+      else text(K.ad[0].toLocaleUpperCase("tr"), cx, cy + r * 0.35, r);
+      g.restore();
+      const m = x + h + (W * 0.76 - h) / 2;
+      const f = (txt, yy, boy, col) => {
+        g.font = "900 " + boy + "px system-ui";
+        g.fillStyle = col;
+        g.textAlign = "center";
+        g.fillText(txt, m, yy, W * 0.76 - h - 10);
+      };
+      f(K.ad, y + h * 0.45, h * 0.34, "#fff");
+      f(K.alt, y + h * 0.82, h * 0.28, "#ffe45c");
+    }
+
+    function frame() {
+      try {
+        const now = durdu ? durmaAni : Date.now();
+        if (faz === "oyun" && now > end) {
+          const w = lider();
+          sampiyon = w.p ? { t: w, p: w.p } : null;
+          if (sampiyon) w.cup++;
+          T.forEach(t => { t.top = (t.top || 0) + t.p; });
+          gecmis.push(sampiyon ? w.k : "-");
+          faz = sampiyon ? "sampiyon" : "ara";
+          fazT = now + (sampiyon ? 7000 : 0);
+        }
+        if (faz !== "oyun" && now >= fazT) {
+          if (faz === "sampiyon" || faz === "ara") {
+            if (tur >= N) { faz = "final"; fazT = now + 15000; }
+            else { faz = "say"; tur++; fazT = now + 5500; sifirla(); }
+          } else if (faz === "final") {
+            faz = "say"; tur = 1; gecmis = [];
+            T.forEach(t => { t.top = 0; t.cup = 0; });
+            sifirla(); fazT = now + 5500;
+          } else {
+            faz = "oyun"; seri++;
+            Object.values(U).forEach(u => { u.go = 0; u.x = Math.random() * W; u.y = H * 0.9; });
+            end = now + 300000;
+            msg = tur + ". TUR BAŞLADI!";
+            const b = ertele; ertele = []; b.forEach(on);
+          }
+        }
+        g.drawImage(bg, 0, 0, W, H);
+        if (faz === "oyun") {
+          Object.values(U).forEach(u => {
+            if (!u.t || u.tk === seri || now - u.seen > 240000) return;
+            u.go = u.go || now;
+            if (now - u.go > 1000) { u.tk = seri; add(u.t, 5); }
+          });
+        }
+        const s = Math.min(W * 0.2, H * 0.072);
+        const lead = lider();
+        const left = faz === "oyun" ? Math.max(0, Math.ceil((end - now) / 1000)) : 300;
+        text(tur + "/" + N + " TUR  ⏱ " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"), W / 2, H * 0.05, H * 0.035);
+        text(msg, W / 2, H * 0.1, H * 0.022, "#ffe45c");
+
+        T.forEach((t, i) => {
+          let [x, y] = pos(i);
+          if (B.some(b => b.t === t && now - b.z > 550)) x += Math.sin(now / 20) * 5;
+          const h = s / 2, d = s * 0.22;
+          if (t === lead && t.p) {
+            g.strokeStyle = "#ffe45c";
+            g.lineWidth = 5;
+            g.beginPath(); g.ellipse(x, y + h, s * 0.9, s * 0.35, 0, 0, Math.PI * 2); g.stroke();
+          }
+          g.fillStyle = "#0005";
+          g.beginPath(); g.ellipse(x + d, y + h, s * 0.7, s * 0.18, 0, 0, Math.PI * 2); g.fill();
+          poly(t.b, [[x - h, y - h], [x - h + d, y - h - d], [x + h + d, y - h - d], [x + h, y - h]]);
+          poly(t.b, [[x + h, y - h], [x + h + d, y - h - d], [x + h + d, y + h - d], [x + h, y + h]]);
+          poly("#fff4", [[x - h, y - h], [x - h + d, y - h - d], [x + h + d, y - h - d], [x + h, y - h]]);
+          poly("#0006", [[x + h, y - h], [x + h + d, y - h - d], [x + h + d, y + h - d], [x + h, y + h]]);
+          g.fillStyle = t.a;
+          g.fillRect(x - h, y - h, s, s);
+          g.fillStyle = t.b;
+          g.fillRect(x - h, y - h, s / 3, s);
+          g.fillRect(x + h - s / 3, y - h, s / 3, s);
+          if (now < t.ice) { g.fillStyle = "#9fe8ffcc"; g.fillRect(x - h, y - h, s, s); }
+          if (t.logo) {
+            const m = s * 0.8 / Math.max(t.logo.width, t.logo.height);
+            const lw = t.logo.width * m, lh = t.logo.height * m;
+            g.drawImage(t.logo, x - lw / 2, y - s * 0.1 - lh / 2, lw, lh);
+            text(t.k, x, y + s * 0.48, s * 0.24);
+          } else {
+            text(t.k, x, y + s * 0.12, s * 0.32);
+          }
+          if (t.cup) text("🏆" + t.cup, x, y + h - 3, s * 0.22);
+        });
+
+        Object.entries(U)
+          .filter(([, u]) => u.t && faz === "oyun")
+          .sort((a, b) => b[1].seen - a[1].seen)
+          .filter((v, i, a) => a.slice(0, i).filter(w => w[1].t === v[1].t).length < 4)
+          .forEach(([n, u]) => {
+            if (!u.t || now - u.seen > 240000) return;
+            const [x, y] = pos(T.indexOf(u.t));
+            let h = 0;
+            for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 997;
+            u.x += (x + (h % 100 / 100 - 0.5) * s * 1.6 - u.x) * 0.08;
+            u.y += (y + s * 0.75 + (h % 7) * 3 - u.y) * 0.08;
+            const r = s * (now < u.big ? 0.28 : 0.16);
+            const j = now < u.jump ? Math.abs(Math.sin(now / 120)) * r * 2 : 0;
+            const fx = u.x - r / 2, fy = u.y - r - j;
+            g.fillStyle = u.t.b;
+            g.fillRect(fx - r * 0.3, fy, r * 1.6, r * 0.5);
+            g.fillRect(fx, fy, r, r * 1.4);
+            g.fillStyle = u.t.a;
+            g.fillRect(fx + r / 3, fy, r / 3, r * 1.4);
+            g.strokeStyle = "#000a";
+            g.lineWidth = 1;
+            g.strokeRect(fx, fy, r, r * 1.4);
+            g.fillStyle = "#f1c27d";
+            g.beginPath(); g.arc(u.x, u.y - r * 1.5 - j, r * 0.6, 0, Math.PI * 2); g.fill();
+            text(n.slice(0, 10), u.x, u.y - r * 2.4 - j, Math.max(9, r * 0.8));
+          });
+
+        T.forEach((t, i) => {
+          const [x, y] = pos(i);
+          const v = (now < t.ice ? "❄ " : "") + t.p + (now < t.x2 ? " ×2" : "");
+          const yy = y - s / 2 - s * 0.22 - 3;
+          g.font = "900 " + s * 0.32 + "px system-ui";
+          const w = g.measureText(v).width + 10;
+          g.fillStyle = "#000c";
+          g.fillRect(x - w / 2, yy - s * 0.29, w, s * 0.38);
+          text(v, x, yy, s * 0.32);
+        });
+
+        ["Önce takımını yaz, sonra hediye at!", "Hediyeler: +10 +50 +100 +150 +200", "Katıl +5 | Takip +5 | 100 beğeni = GOL +50 | Büyük hediye"].forEach((l, i) => text(l, W / 2, H * (0.84 + 0.033 * i), H * 0.019));
+        efekt(now, s);
+
+        if (faz === "say") {
+          g.fillStyle = "#000b";
+          g.fillRect(0, 0, W, H);
+          const k = Math.ceil((fazT - now) / 1000);
+          text(tur === N && N > 1 ? "FİNAL TURU" : tur + ". TUR BAŞLIYOR", W / 2, H * 0.34, H * 0.04, "#ffe45c");
+          text(k > 3 ? "Hazır ol!" : String(Math.max(1, k)), W / 2, H * 0.52, k > 3 ? H * 0.06 : H * 0.16);
+          text("Takımını yaz!", W / 2, H * 0.66, H * 0.028);
+        }
+        if (faz === "final") {
+          g.fillStyle = "#000d";
+          g.fillRect(0, 0, W, H);
+          g.fillStyle = "#ffd500";
+          g.fillRect(W * 0.06 - 4, H * 0.13 - 4, W * 0.88 + 8, H * 0.7 + 8);
+          g.fillStyle = "#0b1240";
+          g.fillRect(W * 0.06, H * 0.13, W * 0.88, H * 0.7);
+          text("🏁 TURNUVA SONUCU", W / 2, H * 0.19, H * 0.033, "#ffe45c");
+          gecmis.forEach((k, i) => text((i + 1) + ". Tur şampiyonu: " + k, W / 2, H * (0.245 + 0.035 * i), H * 0.022));
+          const l = sirala().slice(0, 5);
+          text(l.length ? "SIRALAMA" : "Puan alan takım yok", W / 2, H * 0.45, H * 0.028, "#ffe45c");
+          l.forEach((t, i) => {
+            const y = H * (0.51 + 0.065 * i);
+            g.fillStyle = i ? "#ffffff1a" : "#ffd50055";
+            g.fillRect(W * 0.1, y - H * 0.038, W * 0.8, H * 0.056);
+            text(["🥇", "🥈", "🥉", "4.", "5."][i] + " " + t.k + "  🏆" + t.cup + "  ort. " + Math.round(t.top / N), W / 2, y, H * 0.025);
+          });
+        }
+        if (faz === "sampiyon") {
+          const t = sampiyon.t, k = 1 - (fazT - now) / 7000, b = Math.min(1, k * 6);
+          g.fillStyle = "#000c";
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 90; i++) {
+            g.fillStyle = ["#ffd500", t.a, t.b, "#fff"][i % 4];
+            g.fillRect((i * 83.7) % W + Math.sin(now / 200 + i) * 8, (i * 47.3 + now * (0.08 + i % 5 * 0.03)) % H, 7, 11);
+          }
+          g.save();
+          g.translate(W / 2, H * 0.47);
+          g.scale(b, b);
+          const w = W * 0.8, h = H * 0.5;
+          g.fillStyle = "#ffd500";
+          g.fillRect(-w / 2 - 5, -h / 2 - 5, w + 10, h + 10);
+          g.fillStyle = "#0b1240";
+          g.fillRect(-w / 2, -h / 2, w, h);
+          text("🏆 ŞAMPİYON 🏆", 0, -h * 0.37, H * 0.035, "#ffe45c");
+          const m = w * 0.42;
+          g.fillStyle = t.a; g.fillRect(-m / 2, -h * 0.25, m, m);
+          g.fillStyle = t.b; g.fillRect(-m / 2, -h * 0.25, m / 3, m);
+          g.fillRect(m / 6, -h * 0.25, m / 3, m);
+          if (t.logo) {
+            const o = m * 0.85 / Math.max(t.logo.width, t.logo.height);
+            g.drawImage(t.logo, -t.logo.width * o / 2, -h * 0.25 + m / 2 - t.logo.height * o / 2, t.logo.width * o, t.logo.height * o);
+          }
+          text(t.k, 0, h * 0.26, H * 0.055);
+          text(sampiyon.p + " puan • " + t.cup + ". kupa", 0, h * 0.38, H * 0.026, "#ffe45c");
+          g.restore();
+        }
+        text("@ardabeyy16 Takım Savaşları • Takip et", W / 2, H * 0.965, H * 0.02, "#ffd500");
+      } catch (e) {}
+    }
+
+    let son = 0;
+    (function dongu(z) {
+      try {
+        requestAnimationFrame(dongu);
+        if (z - son >= 32) { son = z; frame(); }
+      } catch (e) {}
+    })(100);
+
+    let olayAkisi = null;
+    function yayinAkisiniBagla() {
+      try {
+        if (olayAkisi) { try { olayAkisi.close(); } catch (e) {} olayAkisi = null; }
+        const girilen = kanalAnahtariTemizle(aktifKullanici || "");
+        const hedef = demoModuAktif ? "demo" : (girilen && girilen !== "demo" ? girilen : "");
+        if (!hedef) return;
+        olayAkisi = new EventSource("/olaylar?kanal=" + encodeURIComponent(hedef));
+        olayAkisi.onmessage = m => {
+          try {
+            nabiz = Date.now();
+            const e = JSON.parse(m.data);
+            if (e && e.type !== "nabiz") on(e);
+          } catch (err) {}
+        };
+        olayAkisi.onerror = () => {};
+      } catch (e) {}
+    }
+
+    yayinAkisiniBagla();
+    window.addEventListener("error", () => true);
+    window.addEventListener("unhandledrejection", e => { try { e.preventDefault(); } catch (err) {} });
+  </script>
+</body>
+</html>
