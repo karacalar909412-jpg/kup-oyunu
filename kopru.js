@@ -1,4 +1,4 @@
-// Kullanım: node kopru.js kullaniciadi   |   node kopru.js demo
+// Kullanım: node köprü.js kullaniciadi   |   node köprü.js demo
 const http = require("http"), fs = require("fs"), crypto = require("crypto");
 const ad = (process.env.TIKTOK_USER || process.argv[2] || "demo").replace("@", "");
 const PORT = process.env.PORT || 8080;
@@ -137,9 +137,92 @@ const sosyalOturumAc = (res, saglayici, hamAd) => {
   res.writeHead(302, { Location: `/?auth=ok&provider=${encodeURIComponent(saglayici)}` });
   res.end();
 };
+const anahtarEksikSayfasi = (res, platform, degiskenAdlari, anaSayfaUrl) => {
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+  res.end(`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${platform} Giriş</title><body style="margin:0;background:#070d2a;color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center"><div style="max-width:340px;background:#111c52;border:2px solid #ffd500;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px"><div style="font-size:18px;font-weight:900;color:#ffd500">${platform} Girişi Hazırlanıyor</div><div style="font-size:13px;line-height:1.45;color:rgba(255,255,255,.88)">Gerçek ${platform} hesabıyla giriş yapıp çerezle oturum açmak için sunucuda <b>${degiskenAdlari}</b> tanımlanmalıdır.</div><a href="${anaSayfaUrl}" style="background:#fe2c55;color:#fff;text-decoration:none;padding:10px 14px;border-radius:12px;font-weight:800;font-size:13px">${platform} Sayfasına Git</a><a href="/" style="background:rgba(255,255,255,.1);color:#ffd500;text-decoration:none;padding:9px 14px;border-radius:12px;font-weight:800;font-size:12px">Oyuna Geri Dön</a></div></body></html>`);
+};
 
 const izleyiciler = new Set();
-const gonder = e => izleyiciler.forEach(r => r.write("data: " + JSON.stringify(e) + "\n\n"));
+const gonder = (e, hedefKanal = null) => {
+  const satir = "data: " + JSON.stringify(e) + "\n\n";
+  izleyiciler.forEach(istemci => {
+    if (!hedefKanal || istemci.kanal === hedefKanal) istemci.res.write(satir);
+  });
+};
+const kanalNormalize = k => String(k || "").trim().replace(/^@/, "").toLowerCase();
+const aktifYayinlar = new Map();
+const { TikTokLiveConnection, WebcastEvent: E } = require("tiktok-live-connector");
+function yayinBaglantisiSagla(hamKullanici) {
+  const temizAd = String(hamKullanici || "").trim().replace(/^@/, "");
+  const anahtar = temizAd.toLowerCase();
+  if (!anahtar) return "";
+  if (anahtar === "demo") return "demo";
+  if (aktifYayinlar.has(anahtar)) {
+    const kayit = aktifYayinlar.get(anahtar);
+    kayit.sonKullanim = Date.now();
+    return anahtar;
+  }
+  const baglanti = new TikTokLiveConnection(temizAd);
+  const kayit = { ad: temizAd, baglanti, sonKullanim: Date.now() };
+  aktifYayinlar.set(anahtar, kayit);
+  const kim = d => d.user?.uniqueId || d.user?.displayId || d.uniqueId || d.user?.nickname || "izleyici";
+  const ilk = x => x?.urlList?.[0] || x?.urls?.[0] || x?.url?.[0] || x?.urlListList?.[0];
+  const ara = (o, derin = 0) => {
+    for (const [k, v] of Object.entries(o || {})) {
+      if (typeof v === "string" && /^https?:/.test(v) && derin) return v;
+      if (v && typeof v === "object" && (derin || /avatar|picture/i.test(k))) { const b = ara(v, derin + 1); if (b) return b; }
+    }
+  };
+  const bilgi = d => ({
+    user: kim(d),
+    name: d.user?.nickname || d.nickname || kim(d),
+    foto: ilk(d.user?.avatarThumb) || ilk(d.user?.profilePicture) || ilk(d.user?.avatarMedium) || d.profilePictureUrl || ara(d.user) || ""
+  });
+  baglanti.on(E.CHAT, d => gonder({ type: "chat", ...bilgi(d), text: d.comment || d.content || "" }, anahtar));
+  baglanti.on(E.LIKE, d => gonder({ type: "like", ...bilgi(d), count: Number(d.likeCount || d.count) || 1 }, anahtar));
+  baglanti.on(E.FOLLOW, d => {
+    const b = bilgi(d);
+    console.log(`TAKİP (${temizAd}):`, b.name, "@" + b.user);
+    gonder({ type: "follow", ...b }, anahtar);
+  });
+  baglanti.on(E.SHARE, d => gonder({ type: "share", ...bilgi(d) }, anahtar));
+  baglanti.on(E.GIFT, d => {
+    const g = d.giftDetails || d.gift || {};
+    if ((g.giftType ?? g.type) === 1 && !d.repeatEnd) return;
+    gonder({
+      type: "gift",
+      ...bilgi(d),
+      gift: g.giftName || g.name || "Hediye",
+      coins: Number(g.diamondCount) || 1,
+      count: Number(d.repeatCount) || 1
+    }, anahtar);
+  });
+  const baglan = () => {
+    if (!aktifYayinlar.has(anahtar)) return;
+    baglanti.connect()
+      .then(() => console.log("TikTok bağlandı:", temizAd))
+      .catch(e => {
+        console.log(`Bağlanamadı (${temizAd}):`, e.message);
+        if (aktifYayinlar.has(anahtar)) setTimeout(baglan, 15000);
+      });
+  };
+  baglanti.on("error", e => console.log(`TikTok uyarısı (${temizAd}):`, e?.info || e?.message || e));
+  baglanti.on("disconnected", () => {
+    if (aktifYayinlar.has(anahtar)) setTimeout(baglan, 15000);
+  });
+  baglan();
+  return anahtar;
+}
+setInterval(() => {
+  const simdi = Date.now();
+  for (const [anahtar, kayit] of aktifYayinlar.entries()) {
+    const aktifIzleyiciVar = [...izleyiciler].some(i => i.kanal === anahtar);
+    if (!aktifIzleyiciVar && simdi - kayit.sonKullanim > 120000) {
+      try { kayit.baglanti.disconnect(); } catch (e) {}
+      aktifYayinlar.delete(anahtar);
+    }
+  }
+}, 60000);
 
 http.createServer(async (req, res) => {
   const tamUrl = new URL(req.url || "/", temelUrlAl(req));
@@ -151,8 +234,7 @@ http.createServer(async (req, res) => {
   if (req.method === "GET" && yol === "/auth/google") {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) {
-      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-      return res.end("Google OAuth için GOOGLE_CLIENT_ID tanımlanmalı.");
+      return anahtarEksikSayfasi(res, "Google", "GOOGLE_CLIENT_ID ve GOOGLE_CLIENT_SECRET", "https://accounts.google.com/");
     }
     const state = crypto.randomBytes(16).toString("hex");
     oauthDurumlar.set(state, Date.now() + 600000);
@@ -193,8 +275,7 @@ http.createServer(async (req, res) => {
   if (req.method === "GET" && yol === "/auth/tiktok") {
     const clientKey = process.env.TIKTOK_CLIENT_KEY;
     if (!clientKey) {
-      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-      return res.end("TikTok OAuth için TIKTOK_CLIENT_KEY tanımlanmalı.");
+      return anahtarEksikSayfasi(res, "TikTok", "TIKTOK_CLIENT_KEY ve TIKTOK_CLIENT_SECRET", "https://www.tiktok.com/");
     }
     const state = crypto.randomBytes(16).toString("hex");
     oauthDurumlar.set(state, Date.now() + 600000);
@@ -235,8 +316,7 @@ http.createServer(async (req, res) => {
   if (req.method === "GET" && yol === "/auth/facebook") {
     const appId = process.env.FACEBOOK_APP_ID;
     if (!appId) {
-      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-      return res.end("Facebook OAuth için FACEBOOK_APP_ID tanımlanmalı.");
+      return anahtarEksikSayfasi(res, "Facebook", "FACEBOOK_APP_ID ve FACEBOOK_APP_SECRET", "https://www.facebook.com/");
     }
     const state = crypto.randomBytes(16).toString("hex");
     oauthDurumlar.set(state, Date.now() + 600000);
@@ -350,16 +430,22 @@ http.createServer(async (req, res) => {
     cerezSil(res);
     return jsonYanit(res, 200, { ok: true });
   }
-  if (req.url === "/olaylar") {
+  if (req.url.startsWith("/olaylar")) {
+    const istenenKanal = kanalNormalize(tamUrl.searchParams.get("kanal") || tamUrl.searchParams.get("user") || "");
+    const aktifKanal = yayinBaglantisiSagla(istenenKanal);
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
       "Connection": "keep-alive",
       "Access-Control-Allow-Origin": "*"
     });
-    res.write("data: " + JSON.stringify({ type: "nabiz" }) + "\n\n");
-    izleyiciler.add(res);
-    req.on("close", () => izleyiciler.delete(res));
+    res.write("data: " + JSON.stringify({ type: "nabiz", kanal: aktifKanal || "beklemede" }) + "\n\n");
+    if (!aktifKanal) {
+      return;
+    }
+    const istemci = { res, kanal: aktifKanal };
+    izleyiciler.add(istemci);
+    req.on("close", () => izleyiciler.delete(istemci));
     return;
   }
   if (req.url.startsWith("/logo/")) {
@@ -386,44 +472,17 @@ http.createServer(async (req, res) => {
 
 setInterval(() => gonder({ type: "nabiz" }), 3000);
 
-if (ad === "demo") {
-  const sec = a => a[Math.random() * a.length | 0];
-  setInterval(() => {
-    const user = "izleyici" + (Math.random() * 15 | 0);
-    const r = Math.random();
-    if (r < .35) gonder({ type: "chat", user, text: sec(["fb", "gs", "bjk", "ts", "amed", "bursa"]) });
-    else if (r < .8) gonder({ type: "like", user, count: 5 });
-    else if (r < .85) gonder({ type: "follow", user });
-    else { const [gift, coins] = sec([["Rose",1],["TikTok",1],["GG",1],["Ice Cream Cone",1],["Heart Me",1],["Finger Heart",5],["Rosa",10],["Friendship Necklace",10],["Perfume",20],["Doughnut",30],["Cap",99],["Hand Hearts",100],["Confetti",100]]); gonder({ type: "gift", user, gift, coins, count: 1 }); }
-  }, 500);
-} else {
-  const { TikTokLiveConnection, WebcastEvent: E } = require("tiktok-live-connector");
-  const t = new TikTokLiveConnection(ad);
-  const kim = d => d.user?.uniqueId || d.user?.displayId || d.uniqueId || d.user?.nickname || "izleyici";
-  const ilk = x => x?.urlList?.[0] || x?.urls?.[0] || x?.url?.[0] || x?.urlListList?.[0];
-  const ara = (o, derin = 0) => {
-    for (const [k, v] of Object.entries(o || {})) {
-      if (typeof v === "string" && /^https?:/.test(v) && derin) return v;
-      if (v && typeof v === "object" && (derin || /avatar|picture/i.test(k))) { const b = ara(v, derin + 1); if (b) return b; }
-    }
-  };
-  const bilgi = d => ({ user: kim(d), name: d.user?.nickname || d.nickname || kim(d),
-    foto: ilk(d.user?.avatarThumb) || ilk(d.user?.profilePicture) || ilk(d.user?.avatarMedium) || d.profilePictureUrl || ara(d.user) || "" });
-  t.on(E.CHAT, d => gonder({ type: "chat", ...bilgi(d), text: d.comment || d.content || "" }));
-  t.on(E.LIKE, d => gonder({ type: "like", ...bilgi(d), count: Number(d.likeCount || d.count) || 1 }));
-  t.on(E.FOLLOW, d => { const b = bilgi(d); console.log("TAKİP:", b.name, "@" + b.user); gonder({ type: "follow", ...b }); });
-  t.on(E.SHARE, d => gonder({ type: "share", ...bilgi(d) }));
-  t.on(E.GIFT, d => {
-    const g = d.giftDetails || d.gift || {};
-    if ((g.giftType ?? g.type) === 1 && !d.repeatEnd) return;
-    gonder({ type: "gift", ...bilgi(d), gift: g.giftName || g.name || "Hediye",
-      coins: Number(g.diamondCount) || 1, count: Number(d.repeatCount) || 1 });
-  });
-  const baglan = () => t.connect().then(() => console.log("TikTok bağlandı"))
-    .catch(e => { console.log("Bağlanamadı:", e.message); setTimeout(baglan, 15000); });
-  t.on("error", e => console.log("TikTok uyarısı:", e?.info || e?.message || e));
-  process.on("uncaughtException", e => console.log("Hata:", e.message));
-  process.on("unhandledRejection", e => console.log("Hata:", e?.message || e));
-  t.on("disconnected", () => setTimeout(baglan, 15000));
-  baglan();
-}
+const sec = a => a[Math.random() * a.length | 0];
+setInterval(() => {
+  const demoIzleyiciVar = [...izleyiciler].some(i => i.kanal === "demo");
+  if (!demoIzleyiciVar) return;
+  const user = "izleyici" + (Math.random() * 15 | 0);
+  const r = Math.random();
+  if (r < .35) gonder({ type: "chat", user, text: sec(["fb", "gs", "bjk", "ts", "amed", "bursa"]) }, "demo");
+  else if (r < .8) gonder({ type: "like", user, count: 5 }, "demo");
+  else if (r < .85) gonder({ type: "follow", user }, "demo");
+  else { const [gift, coins] = sec([["Rose",1],["TikTok",1],["GG",1],["Ice Cream Cone",1],["Heart Me",1],["Finger Heart",5],["Rosa",10],["Friendship Necklace",10],["Perfume",20],["Doughnut",30],["Cap",99],["Hand Hearts",100],["Confetti",100]]); gonder({ type: "gift", user, gift, coins, count: 1 }, "demo"); }
+}, 500);
+
+process.on("uncaughtException", e => console.log("Hata:", e.message));
+process.on("unhandledRejection", e => console.log("Hata:", e?.message || e));
