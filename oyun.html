@@ -34,7 +34,7 @@ let Q=[],K=null,B=[],gol=null,nabiz=Date.now();
 function kart(e,alt){if(Q.length>8)return;const k={ad:(e.name||e.user)+(e.name&&e.name!=e.user?" @"+e.user:""),alt};if(e.foto){k.img=new Image();k.img.referrerPolicy="no-referrer";k.img.src=e.foto}Q.push(k)}
 const rakipler=t=>T.filter(x=>x!=t).sort((x,y)=>y.p-x.p);
 function cal(t,r,o){const s=Math.floor(r.p*o);r.p-=s;t.p+=s;return s}
-let faz="say",fazT=Date.now()+3500,tur=1,sampiyon=null,ertele=[],gecmis=[];
+let faz="say",fazT=Date.now()+3500,tur=1,sampiyon=null,ertele=[],gecmis=[],seri=0;
 const N=[1,3,5].includes(+new URLSearchParams(location.search).get("tur"))?+new URLSearchParams(location.search).get("tur"):3;
 const sirala=()=>T.filter(t=>t.top).sort((a,b)=>b.cup-a.cup||b.top-a.top);
 function sifirla(){T.forEach(t=>t.p=t.x2=t.ice=t.like=0);B=[];gol=null}
@@ -83,8 +83,10 @@ function frame(){
  if(faz!="oyun"&&now>=fazT){
   if(faz=="sampiyon"||faz=="ara"){if(tur>=N){faz="final";fazT=now+15000}else{faz="say";tur++;fazT=now+5500;sifirla()}}
   else if(faz=="final"){faz="say";tur=1;gecmis=[];T.forEach(t=>t.top=t.cup=0);sifirla();fazT=now+5500}
-  else{faz="oyun";end=now+300000;msg=tur+". TUR BAŞLADI!";const b=ertele;ertele=[];b.forEach(on)}}
+  else{faz="oyun";seri++;Object.values(U).forEach(u=>{u.go=0;u.x=Math.random()*W;u.y=H*.9});end=now+300000;msg=tur+". TUR BAŞLADI!";const b=ertele;ertele=[];b.forEach(on)}}
  g.drawImage(bg,0,0,W,H);
+ // takıma katılan her oyuncu küpe varınca tur başına bir kez +5
+ if(faz=="oyun")Object.values(U).forEach(u=>{if(!u.t||u.tk==seri||now-u.seen>240000)return;u.go=u.go||now;if(now-u.go>1000){u.tk=seri;add(u.t,5)}});
  const s=Math.min(W*.2,H*.072),lead=lider();
  const left=faz=="oyun"?Math.max(0,Math.ceil((end-now)/1000)):300;
  text(tur+"/"+N+" TUR  ⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0"),W/2,H*.05,H*.035);
@@ -100,16 +102,16 @@ function frame(){
   if(now<t.ice){g.fillStyle="#9fe8ffcc";g.fillRect(x-h,y-h,s,s)}
   if(t.logo){const m=s*.8/Math.max(t.logo.width,t.logo.height),lw=t.logo.width*m,lh=t.logo.height*m;g.drawImage(t.logo,x-lw/2,y-s*.1-lh/2,lw,lh);text(t.k,x,y+s*.48,s*.24)}else text(t.k,x,y+s*.12,s*.32);
   if(t.cup)text("🏆"+t.cup,x,y+h-3,s*.22)});
- Object.entries(U).filter(([,u])=>u.t).sort((a,b)=>b[1].seen-a[1].seen).filter((v,i,a)=>a.slice(0,i).filter(w=>w[1].t==v[1].t).length<4).forEach(([n,u])=>{if(!u.t)return;if(now-u.seen>240000)return;
+ Object.entries(U).filter(([,u])=>u.t&&faz=="oyun").sort((a,b)=>b[1].seen-a[1].seen).filter((v,i,a)=>a.slice(0,i).filter(w=>w[1].t==v[1].t).length<4).forEach(([n,u])=>{if(!u.t)return;if(now-u.seen>240000)return;
   const[x,y]=pos(T.indexOf(u.t));let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%997;
-  u.x+=(x+(h%100/100-.5)*s*1.6-u.x)*.2;u.y+=(y+s*.75+(h%7)*3-u.y)*.2;
+  u.x+=(x+(h%100/100-.5)*s*1.6-u.x)*.08;u.y+=(y+s*.75+(h%7)*3-u.y)*.08;
   const r=s*(now<u.big?.28:.16),j=now<u.jump?Math.abs(Math.sin(now/120))*r*2:0;
   const fx=u.x-r/2,fy=u.y-r-j;g.fillStyle=u.t.b;g.fillRect(fx-r*.3,fy,r*1.6,r*.5);g.fillRect(fx,fy,r,r*1.4);g.fillStyle=u.t.a;g.fillRect(fx+r/3,fy,r/3,r*1.4);g.strokeStyle="#000a";g.lineWidth=1;g.strokeRect(fx,fy,r,r*1.4);
   g.fillStyle="#f1c27d";g.beginPath();g.arc(u.x,u.y-r*1.5-j,r*.6,0,7);g.fill();
   text(n.slice(0,10),u.x,u.y-r*2.4-j,Math.max(9,r*.8))});
  T.forEach((t,i)=>{const[x,y]=pos(i),v=(now<t.ice?"❄ ":"")+t.p+(now<t.x2?" ×2":""),yy=y-s/2-s*.22-3;
   g.font="900 "+s*.32+"px system-ui";const w=g.measureText(v).width+10;g.fillStyle="#000c";g.fillRect(x-w/2,yy-s*.29,w,s*.38);text(v,x,yy,s*.32)});
- ["Önce takımını yaz, sonra hediye at!","Hediyeler: +10 +50 +100 +150 +200","Takip +5 | 100 beğeni = GOL +50 | Büyük hediye"].forEach((l,i)=>text(l,W/2,H*(.84+.033*i),H*.019));
+ ["Önce takımını yaz, sonra hediye at!","Hediyeler: +10 +50 +100 +150 +200","Katıl +5 | Takip +5 | 100 beğeni = GOL +50 | Büyük hediye"].forEach((l,i)=>text(l,W/2,H*(.84+.033*i),H*.019));
  efekt(now,s);
  if(faz=="say"){g.fillStyle="#000b";g.fillRect(0,0,W,H);const k=Math.ceil((fazT-now)/1000);
   text(tur==N&&N>1?"FİNAL TURU":tur+". TUR BAŞLIYOR",W/2,H*.34,H*.04,"#ffe45c");text(k>3?"Hazır ol!":String(Math.max(1,k)),W/2,H*.52,k>3?H*.06:H*.16);text("Takımını yaz!",W/2,H*.66,H*.028)}
