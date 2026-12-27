@@ -166,7 +166,10 @@ const kanalNormalize = k => {
 const oauthDurumlar = new Map();
 
 const sosyalOturumAc = (res, saglayici, hamAd, istenenKanal = "") => {
-  const kanalAdi = kanalNormalize(istenenKanal) || kanalNormalize(hamAd) || `${saglayici.toLocaleLowerCase("tr")}_${crypto.randomBytes(3).toString("hex")}`;
+  const varsayilanTiktok = kanalNormalize(process.env.TIKTOK_USER || process.argv[2] || "");
+  const temizIstek = kanalNormalize(istenenKanal);
+  const temizProfil = kanalNormalize(hamAd);
+  const kanalAdi = temizIstek || temizProfil || varsayilanTiktok || `${saglayici.toLocaleLowerCase("tr")}_${crypto.randomBytes(3).toString("hex")}`;
   const anahtar = `${saglayici.toLocaleLowerCase("tr")}_${kanalAdi}`;
   if (!hesapVeritabani.kullanicilar[anahtar]) {
     hesapVeritabani.kullanicilar[anahtar] = { ad: kanalAdi, saglayici, profil: { tur: 1, kullanici: kanalAdi } };
@@ -181,19 +184,20 @@ const sosyalOturumAc = (res, saglayici, hamAd, istenenKanal = "") => {
 
 const anahtarEksikSayfasi = (res, platform, degiskenAdlari, anaSayfaUrl) => {
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-  res.end(`<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${platform} Giriş</title><body style="margin:0;background:#070d2a;color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center"><div style="max-width:340px;background:#111c52;border:2px solid #ffd500;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px"><div style="font-size:18px;font-weight:900;color:#ffd500">${platform} Girişi Hazırlanıyor</div><div style="font-size:13px;line-height:1.45;color:rgba(255,255,255,.88)">Gerçek ${platform} hesabıyla giriş yapıp çerezle oturum açmak için sunucuda <b>${degiskenAdlari}</b> tanımlanmalıdır.</div><a href="${anaSayfaUrl}" style="background:#fe2c55;color:#fff;text-decoration:none;padding:10px 14px;border-radius:12px;font-weight:800;font-size:13px">${platform} Sayfasına Git</a><a href="/" style="background:rgba(255,255,255,.1);color:#ffd500;text-decoration:none;padding:9px 14px;border-radius:12px;font-weight:800;font-size:12px">Oyuna Geri Dön</a></div></body></html>`);
-};
-
-const izleyiciler = new Set();
-const gonder = (e, hedefKanal = null) => {
-  try {
-    const satir = "data: " + JSON.stringify(e) + "\n\n";
-    izleyiciler.forEach(istemci => {
-      try {
-        if (!hedefKanal || istemci.kanal === hedefKanal) istemci.res.write(satir);
-      } catch (err) {
-        izleyiciler.delete(istemci);
+    async function saglayiciIleGir(saglayici) {
+      const yolMap = { Google: "/auth/google", TikTok: "/auth/tiktok", Facebook: "/auth/facebook" };
+      const hedefYol = yolMap[saglayici];
+      const girilen = kanalAnahtariTemizle(authKullanici.value || girisAdInput.value || aktifKullanici || "");
+      if (hedefYol && location.protocol.startsWith("http")) {
+        const ek = girilen ? `?kanal=${encodeURIComponent(girilen)}` : "";
+        anaGirisDurum.textContent = `${saglayici} girişine yönlendiriliyor...`;
+        location.href = hedefYol + ek;
+        return;
       }
+      const adSecimi = girilen || `${saglayici.toLocaleLowerCase("tr")}_kullanici`;
+      hesapVerileriniUygula({ saglayici, ad: adSecimi }, { tur: N, kullanici: adSecimi });
+      anaGirisDurum.textContent = `${saglayici} ile giriş yapıldı (${adSecimi}).`;
+    }
     });
   } catch (err) {}
 };
