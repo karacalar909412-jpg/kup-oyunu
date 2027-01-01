@@ -63,11 +63,9 @@ const OYUNLAR = {
 
 const GIRIS = `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@ardabeyy16 Takım Savaşları</title>${BAS}<style>
-*{box-sizing:border-box}html{background:#14662f}body{margin:0;min-height:100vh;font-family:system-ui;color:#fff;text-align:center;display:flex;align-items:center;justify-content:center;padding:20px;
-background:radial-gradient(circle at 8% 4%,#fff 0,#cfe0ff66 4%,transparent 30%),radial-gradient(circle at 92% 4%,#fff 0,#cfe0ff66 4%,transparent 30%),linear-gradient(#050a24 0,#1b2a5c 55%,#0d3b22 55.3%,#14662f 100%) fixed}
-body:before{content:"";position:fixed;left:0;right:0;bottom:0;height:45%;z-index:-1;background:repeating-linear-gradient(#ffffff0d 0 34px,transparent 34px 68px)}
-body:after{content:"";position:fixed;left:50%;top:78%;width:260px;height:110px;margin-left:-130px;border:3px solid #fff5;border-radius:50%;z-index:-1}
-main{width:100%;max-width:380px;background:#070d2ad9;border:2px solid #ffd50066;border-radius:24px;padding:28px 20px;box-shadow:0 20px 50px #0009}
+*{box-sizing:border-box}html{background:#070d2a}body{margin:0;min-height:100vh;font-family:system-ui;color:#fff;text-align:center;display:flex;align-items:center;justify-content:center;padding:20px;
+background:#070d2a}
+main{width:100%;max-width:380px;background:#070d2ad9;border:2px solid #ffd50066;border-radius:24px;padding:28px 20px}
 h1{margin:6px 0;color:#ffd500;font-size:30px;text-shadow:0 3px 0 #000}.top{font-size:54px}
 input,button{width:100%;font-size:18px;padding:14px;border:0;border-radius:14px;margin-top:10px;text-align:center}
 button{background:linear-gradient(#ffe45c,#ffb800);color:#1a1200;font-weight:800}a{color:#ffd500}.takip{display:inline-block;background:#fe2c55;color:#fff;text-decoration:none;font-weight:800;padding:10px 26px;border-radius:30px;margin:6px 0}small{display:block;margin-top:14px;opacity:.75}
@@ -133,18 +131,30 @@ http.createServer((req, res) => {
   const kod = url.searchParams.get("oyun") || (gecerli ? "takim" : "");
   const oyun = Object.prototype.hasOwnProperty.call(OYUNLAR, kod) ? OYUNLAR[kod] : null;
   if (!oyun) {
-    const kartlar = Object.entries(OYUNLAR).map(([k, o]) => `<a class="oyun" href="?oyun=${k}"><b>${o.ikon} ${o.ad}</b><span>${o.bilgi}</span></a>`).join("");
-    const menu = GIRIS.slice(0, GIRIS.indexOf("<main>")) + `<main><div class="top">🎮</div><h1>@ardabeyy16<br>Oyunları</h1>
-<a class="takip" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener">➕ Takip et</a><p>Bir oyun seç</p>
-<style>.oyun{display:block;background:#ffffff14;border:2px solid #ffd50055;border-radius:16px;padding:16px;margin-top:12px;text-decoration:none;color:#fff}.oyun b{display:block;font-size:21px;color:#ffd500}.oyun span{font-size:14px;opacity:.85}</style>
-${kartlar}<div class="yakinda">${'<div><i>🔒</i>Yakında</div>'.repeat(6)}</div><style>.yakinda{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.yakinda div{border:2px dashed #ffffff33;border-radius:16px;padding:14px 6px;opacity:.6;font-weight:800}.yakinda i{display:block;font-size:28px;font-style:normal}</style><small>Bu site @ardabeyy16 tarafından yapıldı 💚🤍</small></main></body></html>`;
+    const kartlar = Object.entries(OYUNLAR).map(([k, o]) => `<a href="?oyun=${k}"><i>${o.ikon}</i>${o.ad}</a>`).join("")
+      + '<div><i>🔒</i>Yakında</div>'.repeat(6);
+    const menu = `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@ardabeyy16 Oyunları</title>${BAS}<style>
+*{box-sizing:border-box;margin:0}body{background:#070d2a;color:#fff;font-family:system-ui;text-align:center}
+section{display:none;padding:24px 16px 90px;max-width:420px;margin:auto}#ana{display:block}
+section:target{display:block}#oyunlar:target~#ana{display:none}
+h1{color:#ffd500;margin:8vh 0 32px}h2{color:#ffd500;margin-bottom:16px}
+.btn{display:block;background:#ffd500;color:#111;font-weight:800;font-size:20px;padding:18px;border-radius:14px;margin:14px 0;text-decoration:none}
+.k{background:#fe2c55;color:#fff}.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g>*{background:#16204a;border-radius:16px;padding:18px 6px;color:#fff;text-decoration:none;font-weight:800}.g div{opacity:.45}.g i{display:block;font-size:38px;font-style:normal;margin-bottom:6px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101a3d}nav a{flex:1;padding:18px;color:#fff;text-decoration:none;font-weight:800}
+small{display:block;margin-top:28px;opacity:.6}</style>
+<section id="oyunlar"><h2>Oyunlar</h2><div class="g">${kartlar}</div></section>
+<section id="ana"><h1>@ardabeyy16<br>Oyunları</h1><a class="btn" href="#oyunlar">🎮 Oyunlar</a>
+<a class="btn k" href="https://www.tiktok.com/@ardabeyy16" target="_blank" rel="noopener">➕ Takip et</a><small>Bu site @ardabeyy16 tarafından yapıldı 💚🤍</small></section>
+<nav><a href="#ana">🏠 Ana Menü</a><a href="#oyunlar">🎮 Oyunlar</a></nav></html>`;
     return bitir(200, "text/html; charset=utf-8", menu);
   }
   if (!gecerli) return bitir(200, "text/html; charset=utf-8", GIRIS
     .replace("Takım Savaşları</h1>", oyun.ad + "</h1>")
     .replace('<option value="' + kod + '"', '<option selected value="' + kod + '"')
     .replace('<select id="o" style="', '<select id="o" hidden style="display:none;')
-    .replace("<form id=\"f\">", '<a href="/">← Ana menü</a><form id="f">'));
+    .replace("<form id=\"f\">", '<a href="/#oyunlar">← Oyunlar</a><form id="f">'));
   const sayfa = fs.readFileSync(__dirname + "/" + oyun.dosya, "utf8")
     .replace("</title>", "</title>" + BAS)
     .replace('new EventSource("/olaylar")', 'new EventSource("/olaylar"+location.search)')
